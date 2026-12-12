@@ -15,7 +15,7 @@ from pathlib import Path
 ALIAS = "Tyler <code@tyler-void.dev>"
 EMAILS_OK = {"code@tyler-void.dev", "noreply@anthropic.com", "git@github.com"}
 TERMS = Path(os.environ.get("KS_GATE_TERMS", Path.home() / ".config/kinda-polite/gate-terms.txt"))
-FORBIDDEN = re.compile(r"(^|/)(llama\.cpp|models)/|^ui/dist/|(^|/)(spec-[^/]*|notes|report[^/]*)\.md$|conversations|_conv_|-chat/"
+FORBIDDEN = re.compile(r"(^|/)(llama\.cpp|models)/|^ui/dist/|^local/|(^|/)(spec-[^/]*|notes|report[^/]*)\.md$|conversations|_conv_|-chat/"
                        r"|\.(zip|gz|tgz|tar|xz|zst|bz2|7z|rar|gguf|safetensors|env)$", re.I)
 IP = r"(?<![\d.])(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])(?:\.\d{1,3}){2})(?![\d.])"
 EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}")

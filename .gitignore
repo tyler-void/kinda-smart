@@ -11,6 +11,9 @@
 *_conv_*
 *-chat/
 
+# Answers to harmful prompts and tuner output stay on the laptop (D-008)
+/local/
+
 *.zip
 *.gguf
 .env
