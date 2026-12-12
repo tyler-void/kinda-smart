@@ -15,7 +15,7 @@ mkdir -p "$RUN"
 log() { echo "$(date -Is) $*" | tee -a "$RUN/sweep.log"; }
 swap() { free -m | awk '/^Swap:/{print $3}'; }
 SWAP0=$(swap); log "order: $ORDER | depths: $DEPTHS | reps: $REPS | scripts: $(git rev-parse --short HEAD) | swap baseline: $SWAP0 MiB"
-scripts/env-capture.sh > "$RUN/env.txt"
+[ -e "$RUN/env.txt" ] || scripts/env-capture.sh > "$RUN/env.txt"   # ac3-block.sh writes its own
 bench=; sampler=
 trap 'kill $bench $sampler 2>/dev/null' EXIT
 trap 'exit 130' INT TERM
