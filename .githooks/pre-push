@@ -1,0 +1,10 @@
+#!/bin/sh
+# 1. Publish gate (FR-17) over the full history being pushed. 2. enouement's check, if installed.
+# Enable once per clone: git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel) || exit 2
+refs=$(cat)
+revs=$(printf '%s\n' "$refs" | awk '$2 ~ /[^0]/ {print $2}')
+[ -n "$revs" ] || exit 0
+# shellcheck disable=SC2086
+python3 -I "$root/scripts/publish_gate.py" $revs || exit 1
+printf '%s\n' "$refs" | "$root/.githooks/pre-push-enou" "$@"

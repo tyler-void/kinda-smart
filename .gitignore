@@ -1,0 +1,18 @@
+# Rebuilt or downloaded, see README
+/llama.cpp/
+/models/
+/ui/dist/
+
+# Belongs in the private kinda-smart-ops repo. Keep in sync with FORBIDDEN in scripts/publish_gate.py.
+/spec-*.md
+/notes.md
+/report*.md
+*conversations*
+*-chat/
+
+*.zip
+*.gguf
+.env
+*.env
+__pycache__/
+.playwright-mcp/

@@ -1,0 +1,6 @@
+N	loaded	vram_loaded	vram_peak	prompt_n	prefill_tps	decode_tps	avail_ram	swap	verdict
+40	yes	3496	3536	4282	303.9	37.3	25860	555	OK
+39	yes	3914	3952	4282	278.1	37.2	25839	555	OK
+38	yes	4330	4366	4282	302	36.6	25979	555	OK
+37	yes	4746	4782	4282	293.6	36.6	25851	555	OK
+36	yes	5162	5198	4282	320.3	37.1	25887	555	OVER
