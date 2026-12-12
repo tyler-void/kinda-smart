@@ -7,4 +7,7 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-12-smoke` | First start, two chat requests | No: two single runs on short prompts |
 | `2026-12-12-nsafe` | First search for the lowest N that fits | No: stopped early, a browser was opened during N = 39 |
 | `2026-12-12-nsafe-2` | Clean search, N = 40 to 36, one run each | For VRAM: yes. For speed: single runs |
-| `2026-12-12-sweep` | llama-bench, N = 40 to 37 at three context depths, three runs each | Preliminary (`summary.txt`). N always ran in the same order. Made with the scripts at commit `36f042f` |
+| `2026-12-12-sweep` | First sweep, N = 40 to 37, three runs each | No: N always ran in the same order, too few runs. Made with the scripts at commit `36f042f` |
+| `2026-12-12-fr6c-timing` | One 32K cell at N = 37, to estimate time and VRAM | No: a check, not a result |
+| `2026-12-12-fr6c` | Blocks 40, 37, 37, 40, five runs, up to 32K context | No: other work on the laptop disturbed some cells, such as the 16K decode in block 3 |
+| `2026-12-12-fr6c-2` | The same sweep on an idle laptop | **Yes, the main result** (`summary.txt`) |

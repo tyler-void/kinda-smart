@@ -1,0 +1,10 @@
+2026-12-12T17:30:23+07:00 order: 40 37 37 40 | depths: 0,4096,16384,32768 | reps: 5 | scripts: 2ffa50b | swap baseline: 879 MiB
+2026-12-12T17:30:23+07:00 block 1-N40 start
+2026-12-12T17:38:04+07:00 block 1-N40 exit=0 cells=8 swap=878
+2026-12-12T17:38:04+07:00 block 2-N37 start
+2026-12-12T17:45:36+07:00 block 2-N37 exit=0 cells=8 swap=877
+2026-12-12T17:45:36+07:00 block 3-N37 start
+2026-12-12T17:53:09+07:00 block 3-N37 exit=0 cells=8 swap=872
+2026-12-12T17:53:09+07:00 block 4-N40 start
+2026-12-12T18:00:51+07:00 block 4-N40 exit=0 cells=8 swap=870
+2026-12-12T18:00:51+07:00 SWEEP DONE
