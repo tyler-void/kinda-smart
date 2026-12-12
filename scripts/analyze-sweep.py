@@ -1,32 +1,54 @@
 #!/usr/bin/env python3
 """Summarise a sweep run: python3 -I scripts/analyze-sweep.py results/<run>. Read-only.
-A sample counts as active when llama-bench used more than one full core since the previous sample."""
-import csv, json, math, sys, calendar, time
-run = sys.argv[1]
-rows = [json.loads(l) for l in open(f"{run}/bench.jsonl")]
-for r in rows:
-    r["t"] = calendar.timegm(time.strptime(r["test_time"], "%Y-%m-%dT%H:%M:%SZ"))
-    r["kind"] = "tg128" if r["n_gen"] else "pp512"
-cells = {}
-for n in sorted({r["n_cpu_moe"] for r in rows}, reverse=True):
-    mine = [r for r in rows if r["n_cpu_moe"] == n]
-    s, prev = [], None
-    for x in csv.DictReader(open(f"{run}/sample-N{n}.csv")):
+
+A block is one llama-bench call. With 5 or more runs per cell, run 1 is shown as "first call" and left out of
+every mean (spec §23). A sample counts as active when llama-bench used more than one full core.
+"""
+import calendar, csv, glob, json, math, os, re, statistics as st, sys, time
+run, LIMIT = sys.argv[1], 5025
+
+
+def rows(path):
+    out = [json.loads(l) for l in open(path)]
+    for r in out:
+        r["t"] = calendar.timegm(time.strptime(r["test_time"], "%Y-%m-%dT%H:%M:%SZ"))
+        r["kind"] = "tg128" if r["n_gen"] else "pp512"
+    return out
+
+
+def samples(path):
+    out, prev = [], None
+    for x in csv.DictReader(open(path)):
         try: x = {k: (v if k == "gpu_timestamp" else float(v)) for k, v in x.items()}
         except (TypeError, ValueError): continue
         x["busy"] = bool(prev) and (x["pid_cpu_ticks"] - prev["pid_cpu_ticks"]) / max(1, x["epoch"] - prev["epoch"]) > 100
-        s.append(x); prev = x
-    for i, r in enumerate(mine):
-        end = mine[i + 1]["t"] if i + 1 < len(mine) else 9e18
-        w = [x for x in s if r["t"] <= x["epoch"] < end]
-        a = [x for x in w if x["busy"]]
-        cells[n, r["n_depth"], r["kind"]] = (r, w, a)
-print("N   depth  test   mean ± sd        runs                  VRAM  CPU C   core-avg MHz  max-core MHz  slowest core  GPU C  GPU MHz  busy s")
-for (n, d, k), (r, w, a) in cells.items():
-    f = lambda key, fn: round(fn(x[key] for x in a)) if a else "-"
-    print(f"{n} {d:6d}  {k}  {r['avg_ts']:6.1f} ± {r['stddev_ts']:4.1f}  {' '.join(f'{v:6.1f}' for v in r['samples_ts'])}  "
-          f"{round(max(x['vram_mib'] for x in w)):5d}  {f('cpu_pkg_c',min)}-{f('cpu_pkg_c',max)}  {f('cpu_avg_mhz',min)}-{f('cpu_avg_mhz',max)}  "
-          f"{f('cpu_max_mhz',min)}-{f('cpu_max_mhz',max)}  {f('cpu_min_mhz',min)}  {f('gpu_temp_c',max)}  {f('gpu_sm_mhz',min)}-{f('gpu_sm_mhz',max)}  {len(a)}")
+        out.append(x); prev = x
+    return out
+
+
+# (block name, N, rows, samples), in the order they ran. The second form is S-4's layout: one file, one block per N.
+blocks = [(m[1], int(m[2]), rows(f), samples(f"{run}/sample-{m[1]}.csv")) for f in glob.glob(f"{run}/bench-*-N*.jsonl")
+          for m in [re.search(r"bench-(\d+-N(\d+))\.jsonl$", f)]]
+blocks.sort(key=lambda b: int(b[0].split("-")[0]))
+if not blocks:
+    allrows = rows(f"{run}/bench.jsonl")
+    for n in dict.fromkeys(r["n_cpu_moe"] for r in allrows):
+        blocks.append((f"N{n}", n, [r for r in allrows if r["n_cpu_moe"] == n], samples(f"{run}/sample-N{n}.csv")))
+
+cells = {}   # (N, depth, kind) -> [(block, runs used)]
+print("block   depth  test   first  mean ± sd (runs used)  all runs                                 VRAM  CPU C  core-avg MHz  GPU %  GPU C  throttle ms  total s")
+for name, n, rs, s in blocks:
+    for i, r in enumerate(rs):
+        end = rs[i + 1]["t"] if i + 1 < len(rs) else s[-1]["epoch"] + 1
+        w = [x for x in s if r["t"] <= x["epoch"] < end]; a = [x for x in w if x["busy"]]
+        v = r["samples_ts"]; drop = len(v) >= 5; used = v[1:] if drop else v
+        cells.setdefault((n, r["n_depth"], r["kind"]), []).append((name, used))
+        med = lambda k: f"{st.median(x[k] for x in a):.0f}" if a and k in a[0] else "-"
+        thr = f"{w[-1]['cpu_throttle_ms'] - w[0]['cpu_throttle_ms']:.0f}" if w and "cpu_throttle_ms" in w[0] else "-"
+        vram = max((x["vram_mib"] for x in w), default=0)
+        print(f"{name:6s} {r['n_depth']:6d}  {r['kind']}  {f'{v[0]:5.1f}' if drop else '    -'}  {st.mean(used):6.1f} ± {st.stdev(used):4.1f} ({len(used)})      "
+              f"{' '.join(f'{x:6.1f}' for x in v):40s} {vram:5.0f}  {max((x['cpu_pkg_c'] for x in w), default=0):5.0f}  {med('cpu_avg_mhz'):>12s}  {med('gpu_util_pct'):>5s}  "
+              f"{max((x['gpu_temp_c'] for x in w), default=0):5.0f}  {thr:>11s}  {end - r['t']:7.0f}{f'  OVER {LIMIT} MiB' if vram > LIMIT else ''}")
 
 
 def t975(v):
@@ -45,15 +67,22 @@ def t975(v):
 
 def welch(x, y):
     """Difference of means y - x with its 95% Welch interval."""
-    (mx, vx), (my, vy) = ((sum(v) / len(v), sum((a - sum(v) / len(v)) ** 2 for a in v) / (len(v) - 1) / len(v)) for v in (x, y))
+    vx, vy = st.variance(x) / len(x), st.variance(y) / len(y)
     h = t975((vx + vy) ** 2 / (vx ** 2 / (len(x) - 1) + vy ** 2 / (len(y) - 1))) * math.sqrt(vx + vy)
-    return my - mx, my - mx - h, my - mx + h, mx
+    d = st.mean(y) - st.mean(x)
+    return d, d - h, d + h, st.mean(x)
 
 
-hi, lo = max(c[0] for c in cells), min(c[0] for c in cells)
-print(f"\nN={hi} -> N={lo}: difference of means with a 95% Welch interval (spec section 23)")
-for k in ("tg128", "pp512"):
-    for d in sorted({c[1] for c in cells}):
-        diff, a, b, base = welch(cells[hi, d, k][0]["samples_ts"], cells[lo, d, k][0]["samples_ts"])
-        print(f"{k} d={d:5d}: {diff:+5.1f} tok/s, 95% CI {a:+.1f} to {b:+.1f} ({100*a/base:+.1f}% to {100*b/base:+.1f}%)  "
-              f"{'differs from 0' if a * b > 0 else 'not distinguishable from 0'}")
+ns = sorted({c[0] for c in cells}, reverse=True)
+if len(ns) > 1:
+    hi, lo = ns[0], ns[-1]
+    print(f"\nN={hi} -> N={lo}: difference of means, 95% Welch interval (spec §23). \"Between blocks\" is the smallest and largest")
+    print("difference between single blocks: if it is much wider than the interval, the blocks disagree and the interval is too narrow.")
+    for k in ("tg128", "pp512"):
+        for d in sorted({c[1] for c in cells}):
+            x, y = cells.get((hi, d, k)), cells.get((lo, d, k))
+            if not x or not y: continue
+            diff, a, b, base = welch([v for _, u in x for v in u], [v for _, u in y for v in u])
+            pairs = [st.mean(v) - st.mean(u) for _, u in x for _, v in y]
+            print(f"{k} d={d:5d}: {diff:+5.1f} tok/s, 95% CI {a:+.1f} to {b:+.1f} ({100*a/base:+.1f}% to {100*b/base:+.1f}%)  "
+                  f"{'differs from 0' if a * b > 0 else 'not distinguishable from 0'}" + (f"; between blocks {min(pairs):+.1f} to {max(pairs):+.1f}" if len(pairs) > 1 else ""))

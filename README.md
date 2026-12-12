@@ -41,7 +41,7 @@ You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. T
    LLAMA_CACHE=$PWD/models llama.cpp/build/bin/llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --no-mmproj --port 8080 -ngl 99 --n-cpu-moe 40 -c 32768 -fa on --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU
    ```
 
-3. Close your browsers, then run the sweep (about 20 minutes).
+3. Close your browsers, then run the sweep (about 30 minutes, estimated). It alternates N = 40, 37, 37, 40, with five runs per cell.
 
    ```sh
    scripts/sweep.sh results/my-run

@@ -1,34 +1,43 @@
 #!/usr/bin/env bash
-# FR-6 as amended in spec §21: one llama-bench call per N, safest first. Writes only results/<run>/.
-# Usage: scripts/sweep.sh results/<run>
+# FR-6c (spec §23): one llama-bench call ("block") per entry in ORDER. Writes only results/<run>/.
+# ABBA order keeps N apart from warm-up, heat and cache effects. Usage: scripts/sweep.sh results/<run>
+# Smaller runs, e.g. timing one depth: ORDER=37 DEPTHS=32768 scripts/sweep.sh results/<run>
 set -u
 cd "$(dirname "$0")/.." || exit 1
 RUN=${1:?usage: sweep.sh results/<run>}
+ORDER=${ORDER:-40 37 37 40}; DEPTHS=${DEPTHS:-0,4096,16384,32768}; REPS=${REPS:-5}
+LIMIT=5025   # MiB of memory.used, spec §20: flagged, not aborted
 if pgrep -x 'librewolf|chromium|firefox|Telegram|telegram-deskto' >/dev/null; then echo "STOP: close the browsers and Telegram first (FR-8)"; exit 3; fi
-[ -e "$RUN/bench.jsonl" ] && { echo "STOP: $RUN already has results"; exit 3; }
+if pgrep -x 'llama-server|llama-bench' >/dev/null; then echo "STOP: a llama.cpp process is using the GPU; stop it first"; exit 3; fi
+[ -e "$RUN/sweep.log" ] && { echo "STOP: $RUN already has results"; exit 3; }
 MODEL=$(ls models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/*/UD-IQ4_XS/*-00001-of-00002.gguf) || exit 1
 mkdir -p "$RUN"
+log() { echo "$(date -Is) $*" | tee -a "$RUN/sweep.log"; }
 swap() { free -m | awk '/^Swap:/{print $3}'; }
-SWAP0=$(swap); echo "swap baseline: $SWAP0 MiB" | tee "$RUN/sweep.log"
+SWAP0=$(swap); log "order: $ORDER | depths: $DEPTHS | reps: $REPS | scripts: $(git rev-parse --short HEAD) | swap baseline: $SWAP0 MiB"
 scripts/env-capture.sh > "$RUN/env.txt"
 bench=; sampler=
 trap 'kill $bench $sampler 2>/dev/null' EXIT
 trap 'exit 130' INT TERM
 
-for N in 40 39 38 37; do
+i=0
+for N in $ORDER; do
+  i=$((i+1)); B="$i-N$N"; flagged=
   cmd=(llama.cpp/build/bin/llama-bench -m "$MODEL" -ngl 99 -ncmoe "$N" -fa on -lm mmap -lzm on
-    -ot per_layer_token_embd=CPU -d 0,4096,16384 -p 512 -n 128 -r 3 --delay 30 -o jsonl)
-  echo "${cmd[*]} >> $RUN/bench.jsonl" | tee -a "$RUN/cmd.txt"
-  echo "$(date -Is) N=$N start" | tee -a "$RUN/sweep.log"
-  "${cmd[@]}" >> "$RUN/bench.jsonl" 2> "$RUN/bench-N$N.err" & bench=$!
-  scripts/sample.sh "$RUN" $bench "N$N" & sampler=$!
+    -ot per_layer_token_embd=CPU -d "$DEPTHS" -p 512 -n 128 -r "$REPS" --delay 30 -o jsonl)
+  echo "${cmd[*]} > $RUN/bench-$B.jsonl" | tee -a "$RUN/cmd.txt"
+  log "block $B start"
+  "${cmd[@]}" > "$RUN/bench-$B.jsonl" 2> "$RUN/bench-$B.err" & bench=$!
+  scripts/sample.sh "$RUN" $bench "$B" & sampler=$!
   while kill -0 $bench 2>/dev/null; do
     grown=$(( $(swap) - SWAP0 ))
-    if [ $grown -gt 500 ]; then echo "ABORT N=$N: swap grew by $grown MiB" | tee -a "$RUN/sweep.log"; exit 2; fi
+    if [ $grown -gt 500 ]; then log "ABORT block $B: swap grew by $grown MiB"; exit 2; fi
+    vram=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
+    if [ -z "$flagged" ] && [ "$vram" -gt $LIMIT ]; then log "FLAG block $B: VRAM $vram MiB is over $LIMIT (cell $(( $(wc -l < "$RUN/bench-$B.jsonl") + 1 )) of the block)"; flagged=1; fi
     sleep 2
   done
   wait $bench; rc=$?; wait $sampler
-  echo "$(date -Is) N=$N exit=$rc rows=$(wc -l < "$RUN/bench.jsonl") swap=$(swap)" | tee -a "$RUN/sweep.log"
-  [ $rc -eq 0 ] || { tail -5 "$RUN/bench-N$N.err"; exit 1; }
+  log "block $B exit=$rc cells=$(wc -l < "$RUN/bench-$B.jsonl") swap=$(swap)"
+  [ $rc -eq 0 ] || { tail -5 "$RUN/bench-$B.err"; exit 1; }
 done
-echo "SWEEP DONE $(date -Is)" | tee -a "$RUN/sweep.log"
+log "SWEEP DONE"
