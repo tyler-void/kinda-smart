@@ -17,11 +17,11 @@ RTX 3060 Laptop (6 GB, 80 W), i7-11800H, 2 × 16 GB DDR4-3200, NVMe. Model: `uns
 
 N is `--n-cpu-moe`: how many layers keep their expert weights in RAM. The depths are tokens already in context.
 
-- **Moving expert layers to the GPU didn't measurably speed up decode.** The N = 40 and N = 37 results are within noise at every depth.
+- **Moving three expert layers to the GPU didn't measurably speed up decode.** At 4K context, the 95% interval for the gain from N = 40 to N = 37 is −1.5% to +2.9%. At the other depths, three runs are too few to rule out a bigger change.
 - **16K tokens of context cost no measurable decode speed.**
 - **N = 37 is the lowest that fits** with 800 MiB of VRAM to spare, in the server at 32K context.
 
-One machine, one driver, one quant, and laptop cooling. Raw data is in [`results/`](results/).
+**Preliminary.** N = 40 always ran first, so N is mixed up with warm-up effects, and the first run of a cell is often slower. A repeat with five runs in alternating order is planned. One machine, one driver, one quant, and laptop cooling. Raw data is in [`results/`](results/).
 
 ## Reproduce it
 
@@ -71,7 +71,7 @@ mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA
 | `env-capture.sh` | Prints the environment for a run |
 | `find-nsafe.sh` | Finds the lowest N that fits in VRAM |
 | `sweep.sh`, `sample.sh` | Runs the benchmark and samples clocks, temperatures and memory |
-| `analyze-sweep.py` | Summarises a sweep and compares N values against the noise |
+| `analyze-sweep.py` | Summarises a sweep and compares N values with 95% intervals |
 | `chat.sh`, `dial.sh`, `build-ui.sh` | Chat server, add-on strength, chat page with the control |
 | `publish_gate.py` | Blocks a push that would leak private details |
 
