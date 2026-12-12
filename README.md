@@ -65,6 +65,14 @@ It also loads a small add-on that removes most refusals, with a control in the t
 mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf
 ```
 
+`scripts/chat.sh uncensored` starts the full build by the same author instead, without the strength control. Only its first file differs from the original model (20.5 GB), so the second one can be linked:
+
+```sh
+D=models/uncensored/UD-IQ4_XS; F=Qwen4-35B-A3B-abliterated-UD-IQ4_XS; mkdir -p $D
+curl -L -C - -o $D/$F-00001-of-00002.gguf https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/UD-IQ4_XS/$F-00001-of-00002.gguf
+ln "$(readlink -f models/models--unsloth--*/snapshots/*/UD-IQ4_XS/*-00002-of-00002.gguf)" $D/$F-00002-of-00002.gguf
+```
+
 ## Scripts
 
 | Script | Does |

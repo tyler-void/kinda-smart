@@ -20,6 +20,9 @@
       .on button { color: #c2410c; }
       :host(.dark) .on button { color: #fb923c; }
       .off { opacity: .55; }
+      input[hidden] { display: none; }
+      .bar:has(input[hidden]) { padding-right: 4px; }
+      button:disabled { cursor: default; background: none; }
       /* Narrower windows: only the button, so it stays clear of the messages. The slider opens on hover or focus. */
       @media (max-width: 1660px) {
         .bar:not(:hover, :focus-within) { padding-right: 4px; gap: 0; }
@@ -46,11 +49,19 @@
     const r = await fetch('./lora-adapters', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const a = (await r.json()).find((x) => x.id === 0);
-    if (!a) throw new Error('no add-on');
-    return Math.round(a.scale * 100);
+    return a ? Math.round(a.scale * 100) : null;  // null: no add-on loaded, so nothing to adjust
+  };
+  const fixed = async () => {                     // a full build without the add-on: say which one, hide the slider
+    const id = (await (await fetch('./v1/models', { cache: 'no-store' })).json()).data?.[0]?.id ?? '';
+    const unc = /abliterated|uncensored/i.test(id);
+    bar.classList.remove('off'); bar.classList.toggle('on', unc); range.hidden = true; btn.disabled = true;
+    btn.textContent = unc ? 'Uncensored, full model' : 'Original'; say('');
   };
   const sync = async () => {
-    try { saved = await read(); draw(saved); bar.classList.remove('off'); btn.disabled = range.disabled = false; if (note.dataset.err) { say(''); delete note.dataset.err; } }
+    try {
+      saved = await read();
+      if (saved === null) return fixed();
+      range.hidden = false; draw(saved); bar.classList.remove('off'); btn.disabled = range.disabled = false; if (note.dataset.err) { say(''); delete note.dataset.err; } }
     catch { btn.disabled = range.disabled = true; bar.classList.add('off'); btn.textContent ||= 'Unavailable'; note.dataset.err = 1; say('Can’t reach the model server. Start it with scripts/chat.sh.'); }
   };
   const set = async (v) => {
