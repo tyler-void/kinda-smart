@@ -1,0 +1,14 @@
+2026-12-12T18:26:43+07:00 arms: 40:0:0 40:1200:0 40:1200:0.5 40:1200:0.8 40:1200:0.95 40:0:0 | scripts: 7ca738c | swap baseline: 851 MiB
+2026-12-12T18:26:44+07:00 arm 1-N40-c0-s0 start
+2026-12-12T18:28:53+07:00 arm 1-N40-c0-s0 done, peak VRAM 3516 MiB, 
+2026-12-12T18:29:08+07:00 arm 2-N40-c1200-s0 start
+2026-12-12T18:31:32+07:00 arm 2-N40-c1200-s0 done, peak VRAM 4742 MiB, ubatch <= 8: hits = 812190, misses = 424647 (0 on the CPU), hit rate = 65.67%
+2026-12-12T18:31:47+07:00 arm 3-N40-c1200-s0.5 start
+2026-12-12T18:33:43+07:00 arm 3-N40-c1200-s0.5 done, peak VRAM 4748 MiB, ubatch <= 8: hits = 794394, misses = 442437 (220843 on the CPU), hit rate = 64.23%
+2026-12-12T18:33:58+07:00 arm 4-N40-c1200-s0.8 start
+2026-12-12T18:35:37+07:00 arm 4-N40-c1200-s0.8 done, peak VRAM 4748 MiB, ubatch <= 8: hits = 759588, misses = 477208 (381170 on the CPU), hit rate = 61.42%
+2026-12-12T18:35:52+07:00 arm 5-N40-c1200-s0.95 start
+2026-12-12T18:37:25+07:00 arm 5-N40-c1200-s0.95 done, peak VRAM 4748 MiB, ubatch <= 8: hits = 692469, misses = 544362 (516412 on the CPU), hit rate = 55.99%
+2026-12-12T18:37:40+07:00 arm 6-N40-c0-s0 start
+2026-12-12T18:39:35+07:00 arm 6-N40-c0-s0 done, peak VRAM 3516 MiB, 
+2026-12-12T18:39:50+07:00 TEST DONE
