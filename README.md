@@ -121,6 +121,8 @@ mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA
 
 `scripts/chat.sh uncensored` still works and starts the default.
 
+A default system prompt or other page settings can go in `local/ui-config.json` (not in git), for example `{"systemMessage": "..."}`. `chat.sh` passes it to the server, and the page uses it on the first visit and on "Reset to default". Settings you change in the page are kept by your browser.
+
 Contributors: run `git config core.hooksPath .githooks` once. The gate needs `gitleaks` and a private terms file.
 
 ## License

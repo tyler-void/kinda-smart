@@ -159,7 +159,8 @@ else read -r -p "Start chat? [Y/n] " ans; [[ -z $ans || $ans =~ ^[Yy] ]] || exit
 
 mkdir -p local/launch; LOG=local/launch/server-$(date +%Y%m%d-%H%M%S).log
 scripts/chat.sh "$WHICH" > "$LOG" 2>&1 & SRV=$!
-trap 'kill -INT $SRV 2>/dev/null; wait $SRV 2>/dev/null' EXIT INT TERM
+# stop the server too, not only the shell running chat.sh: a stop from outside reaches only this script
+trap 'kill -INT $(pgrep -P $SRV) $SRV 2>/dev/null; wait $SRV 2>/dev/null' EXIT INT TERM
 echo "Starting $WHICH chat (log: $LOG) ..."
 for _ in $(seq 180); do curl -sf -m 2 http://127.0.0.1:8080/health >/dev/null && break; kill -0 $SRV 2>/dev/null || { echo "the server stopped:"; tail -5 "$LOG"; exit 1; }; sleep 1; done
 echo "Ready: http://localhost:8080   (Ctrl+C here stops it)"
