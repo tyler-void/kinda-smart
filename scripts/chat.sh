@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Private chat at http://localhost:8080.
 #   scripts/chat.sh              original model plus the add-on at strength 0; change it live in the page or with scripts/dial.sh
-#   scripts/chat.sh uncensored   the full uncensored build: faster than the add-on at strength 1, no dial
+#   scripts/chat.sh uncensored   the full uncensored build with the expert cache (spec §33): no dial
 # Runs in the foreground: Ctrl+C stops it. Offline, this machine only, other websites blocked.
 cd "$(dirname "$0")/.." || exit 1
 export LLAMA_CACHE=$PWD/models
@@ -12,7 +12,9 @@ case "${1:-original}" in
     model=(-hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --offline --no-mmproj
       --lora-scaled models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf:0) ;;
   uncensored)
-    model=(-m models/uncensored/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf) ;;
+    # expert cache, spec §33: +23% decode over N=37 for the same VRAM. Not with the add-on: a LoRA turns the CPU share off
+    model=(-m models/uncensored/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
+      --moe-cache-mib 1200 --moe-cache-cpu-share 0.98) ;;
   *) echo "usage: scripts/chat.sh [original|uncensored]"; exit 1 ;;
 esac
 cmd=(llama.cpp/build/bin/llama-server "${model[@]}"
