@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarise an MoE cache test: python3 -I scripts/analyze-moe-cache.py results/<run>. Read-only.
+"""Summarise an MoE cache test: python3 -I scripts/analyze-moe-cache.py results/<run> [reference setting]. Read-only.
 
 The first request of each kind is left out of every mean (it fills the cache with that kind's experts).
 Arms are compared prompt by prompt with the arms of the reference setting, as a mean with a 95% t interval over prompts.
@@ -19,7 +19,7 @@ for a in arms:
           + f"   {(done[3] + '%') if done and done[3] else '-':>8s}  {done[1] if done else '?':>6s}{' OVER' if done and done[2] else ''}")
 setting = lambda a: a.split("-", 1)[1]
 settings = list(dict.fromkeys(map(setting, arms)))
-ref = next((s for s in settings if "-c0-" in s), None)
+ref = sys.argv[2] if len(sys.argv) > 2 else next((s for s in settings if "-c0-" in s), settings[0])
 if ref and len(settings) > 1:
     mean = lambda s, k, i: st.mean(val[a, k, i] for a in arms if setting(a) == s)
     print(f"\nGain over {ref} (mean of its {sum(setting(a) == ref for a in arms)} arms), same prompts; the bar is N=37's +3.5 to +4.1% (spec §31)")
@@ -38,3 +38,8 @@ same = [a for a in arms if setting(a) == ref]
 if len(same) > 1:
     d = [100 * (val[same[-1], k, i] / val[same[0], k, i] - 1) for (a, k, i) in val if a == same[0]]
     print(f"drift: last {ref} arm against the first: {st.mean(d):+.1f}%")
+# spread between blocks of the same setting: the gain must be larger than this to count (round 2 rule)
+for s_ in settings:
+    xs = [a for a in arms if setting(a) == s_]
+    if len(xs) > 1:
+        print(f"between-block spread {s_}: {max(abs(st.mean(v for (x,_,_),v in val.items() if x==a) - st.mean(v for (x,_,_),v in val.items() if x==b)) for a in xs for b in xs):.2f} tok/s")

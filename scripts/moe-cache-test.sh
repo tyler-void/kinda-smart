@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Spec §32: decode speed with the MoE expert cache, through llama-server (llama-bench has no such flag).
-# Each arm is N:CACHE_MIB:CPU_SHARE and gets its own server start. Writes only results/<run>/.
+# Each arm is N:CACHE_MIB:CPU_SHARE[:EXTRA] and gets its own server start. EXTRA: server flags joined by +, e.g. -ub+2048+-b+2048. Writes only results/<run>/.
 # Usage: scripts/moe-cache-test.sh results/<run> [arm ...]
 #   REST=<s>      pause after every request (default 0); ARM_REST=<s> pause between arms (default 15)
 #   LONG=<file>   after the short requests, one prompt read from <file> (prefill check), written to long.jsonl
@@ -13,6 +13,7 @@ ARMS=("$@"); [ ${#ARMS[@]} -gt 0 ] || ARMS=(40:0:0 40:1200:0 40:1200:0.5 40:1200
 LIMIT=5025; URL=http://127.0.0.1:8080; REST=${REST:-0}; ARM_REST=${ARM_REST:-15}; LONG=${LONG:-}
 if pgrep -x 'librewolf|chromium|firefox|Telegram|telegram-deskto' >/dev/null; then echo "STOP: close the browsers and Telegram first (FR-8)"; exit 3; fi
 if pgrep -x 'llama-server|llama-bench' >/dev/null; then echo "STOP: a llama.cpp process is using the GPU; stop it first"; exit 3; fi
+if ss -ltn | grep -q ':8080 '; then echo "STOP: port 8080 is in use (a chat server?)"; exit 3; fi
 [ -e "$RUN/test.log" ] && { echo "STOP: $RUN already has results"; exit 3; }
 MODEL=$(ls models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/*/UD-IQ4_XS/*-00001-of-00002.gguf) || exit 1
 mkdir -p "$RUN"; cp scripts/moe-cache-prompts.json "$RUN/prompts.json"
@@ -26,10 +27,11 @@ trap 'exit 130' INT TERM
 
 i=0
 for arm in "${ARMS[@]}"; do
-  IFS=: read -r N CACHE SHARE <<< "$arm"; i=$((i+1)); B="$i-N$N-c$CACHE-s$SHARE"
+  IFS=: read -r N CACHE SHARE EXTRA <<< "$arm"; i=$((i+1)); B="$i-N$N-c$CACHE-s$SHARE${EXTRA:+-x${EXTRA//[^a-z0-9]/}}"
   cmd=(llama.cpp/build/bin/llama-server -m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4
     -ngl 99 --n-cpu-moe "$N" -c 32768 -fa on --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU)
   [ "$CACHE" -gt 0 ] && cmd+=(--moe-cache-mib "$CACHE" --moe-cache-cpu-share "$SHARE")
+  [ -n "${EXTRA:-}" ] && cmd+=(${EXTRA//+/ })
   echo "${cmd[*]}" | tee -a "$RUN/cmd.txt"; log "arm $B start"
   "${cmd[@]}" > "$RUN/server-$B.log" 2>&1 & server=$!
   scripts/sample.sh "$RUN" $server "$B" & sampler=$!
