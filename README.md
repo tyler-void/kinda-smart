@@ -85,3 +85,16 @@ ln "$(readlink -f models/models--unsloth--*/snapshots/*/UD-IQ4_XS/*-00002-of-000
 | `publish_gate.py` | Blocks a push that would leak private details |
 
 Contributors: run `git config core.hooksPath .githooks` once. The gate needs `gitleaks` and a private terms file.
+
+## License
+
+The code and the results in this repository are under the [MIT License](LICENSE).
+
+The model files are not in this repository. They are downloaded separately and keep their own licences, as stated on their model cards:
+
+| Model | Licence |
+|---|---|
+| [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Apache-2.0 |
+| [Unsloth GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | Apache-2.0 |
+| [SC117 full uncensored build](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF) | Apache-2.0, "inherited from Qwen" |
+| [SC117 LoRA add-on](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF) | Same repository, Apache-2.0; the card does not name a separate licence for the LoRA |
