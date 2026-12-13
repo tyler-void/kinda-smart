@@ -1,0 +1,21 @@
+2026-12-13T12:49:59+07:00 snapshot A
+MemAvailable:   28826296 kB
+Cached:          1004024 kB
+AnonHugePages:    565248 kB
+FileHugePages:    192512 kB
+FilePmdMapped:    192512 kB
+2026-12-13T12:49:59+07:00 warm-up (not measured)
+2026-12-13T12:51:23+07:00 snapshot B
+MemAvailable:   28568308 kB
+Cached:         21729872 kB
+AnonHugePages:    550912 kB
+FileHugePages:    272384 kB
+FilePmdMapped:    202752 kB
+2026-12-13T12:51:23+07:00 measured block
+2026-12-13T12:54:23+07:00 snapshot C
+MemAvailable:   28576872 kB
+Cached:         25591824 kB
+AnonHugePages:    561152 kB
+FileHugePages:    299008 kB
+FilePmdMapped:    202752 kB
+2026-12-13T12:54:23+07:00 AC-3 BLOCK DONE

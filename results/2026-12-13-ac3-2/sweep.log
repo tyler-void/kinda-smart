@@ -1,0 +1,4 @@
+2026-12-13T12:24:25+07:00 order: 40 | depths: 0,4096 | reps: 5 | scripts: f8aa141 | swap baseline: 347 MiB
+2026-12-13T12:24:25+07:00 block 1-N40 start
+2026-12-13T12:27:22+07:00 block 1-N40 exit=0 cells=4 swap=347
+2026-12-13T12:27:22+07:00 SWEEP DONE

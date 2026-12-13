@@ -16,3 +16,7 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-13-ac3-1b` | AC-3 block 1 again, after a second cold boot (morning, same position, AC on) | Same as `ac3-1` |
 | `2026-12-13-moe-cache-finish-1` | Cache 1200 MiB at CPU shares 0.98, 1.0, 0.95, with pauses and a 10.7K-token prompt per arm | Yes, for the choice of share (0.98, by a rule fixed before the run) |
 | `2026-12-13-moe-cache-finish-2` | Share 0.98 against N = 37 without cache, arms 40c / 37 / 37 / 40c | **Yes, the cache result** (`summary.txt`) |
+| `2026-12-13-ac3-load-1`, `-load-2` | Load before blocks H and 3 (25 and 20 min), not measured | No: only a record of the load |
+| `2026-12-13-ac3-H` | AC-3 block H, right after 65 min of uptime with 25 min of load | With 1b, 2 and 3: no drift |
+| `2026-12-13-ac3-2` | AC-3 block 2, after 30 min of rest, cache untouched | With 1b, H and 3 |
+| `2026-12-13-ac3-3` | AC-3 block 3, hot again, after dropping the page cache | With 1b, H and 2 |
