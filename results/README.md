@@ -13,3 +13,4 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-12-fr6c-2` | The same sweep on an idle laptop | **Yes, the main result** (`summary.txt`) |
 | `2026-12-12-moe-cache` | Expert cache of 1200 MiB at four CPU shares, N = 40, 12 prompts per arm | For the ranking: yes. The exact gain is preliminary: the CPU ran at its heat limit, and the runs without the cache were slowed the most |
 | `2026-12-13-ac3-1` | AC-3 block 1: N = 40 right after a cold boot, with page-cache snapshots before and after | Only against AC-3 blocks 2 and 3, in the same laptop position |
+| `2026-12-13-ac3-1b` | AC-3 block 1 again, after a second cold boot (morning, same position, AC on) | Same as `ac3-1` |
