@@ -57,21 +57,31 @@ On another card, find your own lowest N first: set `LIMIT` in `scripts/find-nsaf
 scripts/chat.sh
 ```
 
-Opens Llama Chat at http://localhost:8080, for this machine only. It starts as the original model.
+Opens Llama Chat at http://localhost:8080, for this machine only.
 
-It also loads a small add-on that removes most refusals, with a control in the top right corner to set its strength from 0 to 1. It is there for a separate study and was not used for the results above. Download it once:
+**The default is an abliterated build, not the original model.** It is [SC117's build](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF), whose weights were edited to remove most refusals. It is not an official Qwen release. It runs with the expert cache and a larger batch (cache 900 MiB, CPU share 0.98, `-b 2048 -ub 2048`). **All speed numbers in this repository were measured on the original weights**, not on this build.
 
-```sh
-mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf
-```
-
-`scripts/chat.sh uncensored` starts the full build by the same author instead, without the strength control. Only its first file differs from the original model (20.5 GB), so the second one can be linked:
+Only its first file (20.5 GB) differs from the original model. The second file is identical, so it is shared through a hard link and takes no extra space:
 
 ```sh
 D=models/uncensored/UD-IQ4_XS; F=Qwen4-35B-A3B-abliterated-UD-IQ4_XS; mkdir -p $D
 curl -L -C - -o $D/$F-00001-of-00002.gguf https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/UD-IQ4_XS/$F-00001-of-00002.gguf
 ln "$(readlink -f models/models--unsloth--*/snapshots/*/UD-IQ4_XS/*-00002-of-00002.gguf)" $D/$F-00002-of-00002.gguf
 ```
+
+**To chat with the original model instead:**
+
+```sh
+scripts/chat.sh original
+```
+
+This loads the original with a small add-on from the same author, which also removes refusals, at strength 0. A control in the top right corner of the page sets its strength from 0 to 1. It is there for a separate study. Download it once:
+
+```sh
+mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/resolve/main/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf
+```
+
+`scripts/chat.sh uncensored` still works and starts the default.
 
 ## Scripts
 

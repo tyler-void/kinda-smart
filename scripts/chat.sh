@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Private chat at http://localhost:8080.
-#   scripts/chat.sh              original model plus the add-on at strength 0; change it live in the page or with scripts/dial.sh
-#   scripts/chat.sh uncensored   the full uncensored build with the expert cache (spec §33): no dial
+#   scripts/chat.sh              the full uncensored (abliterated) build with the expert cache: the default (D-009), no dial
+#   scripts/chat.sh uncensored   the same; kept so older commands still work
+#   scripts/chat.sh original     original model plus the add-on at strength 0; change it live in the page or with scripts/dial.sh
+# Benchmarks never use this script: they name the original model file themselves (D-006).
 # Runs in the foreground: Ctrl+C stops it. Offline, this machine only, other websites blocked.
 cd "$(dirname "$0")/.." || exit 1
 export LLAMA_CACHE=$PWD/models
 [ -f ui/dist/dial.js ] || scripts/build-ui.sh || exit 1
-case "${1:-original}" in
+case "${1:-uncensored}" in
   original)
     # --lora-scaled FILE:0, not --lora-init-without-apply: at 87fc32a the server still runs that at strength 1
     model=(-hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --offline --no-mmproj
@@ -17,7 +19,7 @@ case "${1:-original}" in
     # Not with the add-on: a LoRA turns the CPU share off
     model=(-m models/uncensored/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
       --moe-cache-mib 900 --moe-cache-cpu-share 0.98 -b 2048 -ub 2048) ;;
-  *) echo "usage: scripts/chat.sh [original|uncensored]"; exit 1 ;;
+  *) echo "usage: scripts/chat.sh [uncensored|original]   (default: uncensored)"; exit 1 ;;
 esac
 cmd=(llama.cpp/build/bin/llama-server "${model[@]}"
   --host 127.0.0.1 --port 8080 --cors-origins localhost
