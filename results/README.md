@@ -20,3 +20,7 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-13-ac3-H` | AC-3 block H, right after 65 min of uptime with 25 min of load | With 1b, 2 and 3: no drift |
 | `2026-12-13-ac3-2` | AC-3 block 2, after 30 min of rest, cache untouched | With 1b, H and 3 |
 | `2026-12-13-ac3-3` | AC-3 block 3, hot again, after dropping the page cache | With 1b, H and 2 |
+| `2026-12-13-ub-bench` | llama-bench prompt reading at ubatch 512 / 1024 / 2048, prompts of 2048 and 8192 tokens, six blocks | Yes, except block 1 (another Claude session ran during its first minute) |
+| `2026-12-13-ub-probe` | Peak VRAM of the server at ubatch 2048 with a shrinking cache | Yes, for the cache size (900 MiB) |
+| `2026-12-13-ub-server` | Chat config against cache 900 + ubatch 2048, ABBA, with a 10.7K-token prompt per arm | **Yes** |
+| `2026-12-13-threads-grid` | Server decode with the cache at -t 8 / 4 / 12 / 6 | Yes: -t 8 stays (single arms, no ABBA) |

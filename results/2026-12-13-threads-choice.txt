@@ -1,0 +1,1 @@
+2026-12-13T13:51:16+07:00 best threads: 8 (rule: highest mean decode, must beat -t 8 by more than 1%)

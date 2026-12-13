@@ -12,9 +12,11 @@ case "${1:-original}" in
     model=(-hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --offline --no-mmproj
       --lora-scaled models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf:0) ;;
   uncensored)
-    # expert cache, spec §33: +23% decode over N=37 for the same VRAM. Not with the add-on: a LoRA turns the CPU share off
+    # expert cache (spec §33) and ubatch 2048 (round 2): a 10.7K prompt reads at ~800 instead of ~340 tok/s.
+    # The larger compute buffer leaves room for a 900 MiB cache; peak VRAM 4994 of 5025 MiB, decode unchanged within noise.
+    # Not with the add-on: a LoRA turns the CPU share off
     model=(-m models/uncensored/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf
-      --moe-cache-mib 1200 --moe-cache-cpu-share 0.98) ;;
+      --moe-cache-mib 900 --moe-cache-cpu-share 0.98 -b 2048 -ub 2048) ;;
   *) echo "usage: scripts/chat.sh [original|uncensored]"; exit 1 ;;
 esac
 cmd=(llama.cpp/build/bin/llama-server "${model[@]}"

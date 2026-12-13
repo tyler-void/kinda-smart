@@ -1,0 +1,20 @@
+2026-12-13T13:04:54+07:00 ub order: 512 2048 1024 1024 2048 512 | scripts: 58e2fd3
+2026-12-13T13:04:54+07:00 block 1-ub512 start
+2026-12-13T13:08:17+07:00 block 1-ub512 done, peak VRAM 3020 MiB (no cache)
+2026-12-13T13:08:17+07:00 block 2-ub2048 start
+2026-12-13T13:10:17+07:00 block 2-ub2048 done, peak VRAM 4668 MiB (no cache)
+2026-12-13T13:10:17+07:00 block 3-ub1024 start
+2026-12-13T13:12:42+07:00 block 3-ub1024 done, peak VRAM 3576 MiB (no cache)
+2026-12-13T13:12:42+07:00 block 4-ub1024 start
+2026-12-13T13:15:06+07:00 block 4-ub1024 done, peak VRAM 3576 MiB (no cache)
+2026-12-13T13:15:06+07:00 block 5-ub2048 start
+2026-12-13T13:17:06+07:00 block 5-ub2048 done, peak VRAM 4668 MiB (no cache)
+2026-12-13T13:17:06+07:00 block 6-ub512 start
+2026-12-13T13:20:15+07:00 block 6-ub512 done, peak VRAM 3020 MiB (no cache)
+2026-12-13T13:20:15+07:00 best ub: 2048 (rule: highest mean prefill over both prompts; a smaller ub within 1% wins)
+2026-12-13T13:20:36+07:00 probe: ub 2048 with cache 1200 MiB: peak VRAM 5294 MiB
+2026-12-13T13:21:09+07:00 probe: ub 2048 with cache 1100 MiB: peak VRAM 5194 MiB
+2026-12-13T13:21:41+07:00 probe: ub 2048 with cache 1000 MiB: peak VRAM 5094 MiB
+2026-12-13T13:22:12+07:00 probe: ub 2048 with cache 900 MiB: peak VRAM 4994 MiB
+2026-12-13T13:22:12+07:00 server arms: current 40:1200:0.98 vs 40:900:0.98 with ub 2048
+2026-12-13T13:37:00+07:00 UB TEST DONE

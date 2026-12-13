@@ -1,0 +1,10 @@
+2026-12-13T13:22:12+07:00 arms: 40:1200:0.98 40:900:0.98:-b+2048+-ub+2048 40:900:0.98:-b+2048+-ub+2048 40:1200:0.98 | rest: 5s per request, 30s per arm | long prompt: results/2026-12-13-ub-long-prompt.txt (sha256 c69569e87a7e514a) | scripts: 58e2fd3 | swap baseline: 810 MiB
+2026-12-13T13:22:12+07:00 arm 1-N40-c1200-s0.98 start
+2026-12-13T13:25:32+07:00 arm 1-N40-c1200-s0.98 done, peak VRAM 4756 MiB, ubatch <= 8: hits = 631621, misses = 626035 (612739 on the CPU), hit rate = 50.22%
+2026-12-13T13:26:02+07:00 arm 2-N40-c900-s0.98-xb2048ub2048 start
+2026-12-13T13:29:07+07:00 arm 2-N40-c900-s0.98-xb2048ub2048 done, peak VRAM 4994 MiB, ubatch <= 8: hits = 583949, misses = 673697 (659558 on the CPU), hit rate = 46.43%
+2026-12-13T13:29:37+07:00 arm 3-N40-c900-s0.98-xb2048ub2048 start
+2026-12-13T13:32:39+07:00 arm 3-N40-c900-s0.98-xb2048ub2048 done, peak VRAM 4994 MiB, ubatch <= 8: hits = 583949, misses = 673697 (659558 on the CPU), hit rate = 46.43%
+2026-12-13T13:33:09+07:00 arm 4-N40-c1200-s0.98 start
+2026-12-13T13:36:30+07:00 arm 4-N40-c1200-s0.98 done, peak VRAM 4756 MiB, ubatch <= 8: hits = 631621, misses = 626035 (612739 on the CPU), hit rate = 50.22%
+2026-12-13T13:37:00+07:00 TEST DONE

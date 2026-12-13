@@ -1,0 +1,17 @@
+arm                         en      vi    code     all   first requests       hit rate  peak VRAM
+1-N40-c1200-s0.98         46.7    49.0    46.3    47.3    44.0  47.4  42.8     50.22%    4756
+2-N40-c900-s0.98-xb2048ub2048    45.1    47.7    44.7    45.8    45.8  46.0  42.0     46.43%    4994
+3-N40-c900-s0.98-xb2048ub2048    47.0    49.5    45.7    47.4    46.3  48.1  43.1     46.43%    4994
+4-N40-c1200-s0.98         45.8    48.9    47.3    47.3    45.6  46.5  44.2     50.22%    4756
+
+Gain over N40-c1200-s0.98 (mean of its 2 arms), same prompts; the bar is N=37's +3.5 to +4.1% (spec §31)
+N40-c900-s0.98-xb2048ub2048  -1.5%  (95% -3.0 to +0.0%)  by kind: en -0.3%  vi -0.7%  code -3.4%
+
+Long prompt (prefill check, one per arm)
+1-N40-c1200-s0.98       10705 tokens read at  338.2 tok/s
+2-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  789.5 tok/s
+3-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  816.6 tok/s
+4-N40-c1200-s0.98       10705 tokens read at  344.7 tok/s
+drift: last N40-c1200-s0.98 arm against the first: -0.1%
+between-block spread N40-c1200-s0.98: 0.05 tok/s
+between-block spread N40-c900-s0.98-xb2048ub2048: 1.60 tok/s
