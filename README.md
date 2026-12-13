@@ -95,6 +95,8 @@ scripts/chat.sh
 
 Opens Llama Chat at http://localhost:8080, for this machine only.
 
+**Recommended:** start it with `scripts/launch.sh` instead. It first checks that there is room in RAM and VRAM for the model, says which apps to close if not, then asks before starting (`--check` only checks, `--warm` preloads the model, `original` picks the original model).
+
 **The default is an abliterated build, not the original model.** It is [SC117's build](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF), whose weights were edited to remove most refusals. It is not an official Qwen release. It runs with the expert cache and a larger batch (cache 900 MiB, CPU share 0.98, `-b 2048 -ub 2048`). **All speed numbers in this repository were measured on the original weights**, not on this build.
 
 Only its first file (20.5 GB) differs from the original model. The second file is identical, so it is shared through a hard link and takes no extra space:
