@@ -1,0 +1,1 @@
+2026-12-13T11:03:45+07:00 winner: share 0.98 (rule: highest mean decode; a lower share within 1% wins)

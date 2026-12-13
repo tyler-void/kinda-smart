@@ -14,3 +14,5 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-12-moe-cache` | Expert cache of 1200 MiB at four CPU shares, N = 40, 12 prompts per arm | For the ranking: yes. The exact gain is preliminary: the CPU ran at its heat limit, and the runs without the cache were slowed the most |
 | `2026-12-13-ac3-1` | AC-3 block 1: N = 40 right after a cold boot, with page-cache snapshots before and after | Only against AC-3 blocks 2 and 3, in the same laptop position |
 | `2026-12-13-ac3-1b` | AC-3 block 1 again, after a second cold boot (morning, same position, AC on) | Same as `ac3-1` |
+| `2026-12-13-moe-cache-finish-1` | Cache 1200 MiB at CPU shares 0.98, 1.0, 0.95, with pauses and a 10.7K-token prompt per arm | Yes, for the choice of share (0.98, by a rule fixed before the run) |
+| `2026-12-13-moe-cache-finish-2` | Share 0.98 against N = 37 without cache, arms 40c / 37 / 37 / 40c | **Yes, the cache result** (`summary.txt`) |

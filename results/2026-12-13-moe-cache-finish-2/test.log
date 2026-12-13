@@ -1,0 +1,10 @@
+2026-12-13T11:03:45+07:00 arms: 40:1200:0.98 37:0:0 37:0:0 40:1200:0.98 | rest: 5s per request, 30s per arm | long prompt: results/2026-12-13-moe-cache-finish-long-prompt.txt (sha256 c69569e87a7e514a) | scripts: 959f197 | swap baseline: 383 MiB
+2026-12-13T11:03:45+07:00 arm 1-N40-c1200-s0.98 start
+2026-12-13T11:07:04+07:00 arm 1-N40-c1200-s0.98 done, peak VRAM 4756 MiB, ubatch <= 8: hits = 631621, misses = 626035 (612739 on the CPU), hit rate = 50.22%
+2026-12-13T11:07:34+07:00 arm 2-N37-c0-s0 start
+2026-12-13T11:11:09+07:00 arm 2-N37-c0-s0 done, peak VRAM 4782 MiB, 
+2026-12-13T11:11:39+07:00 arm 3-N37-c0-s0 start
+2026-12-13T11:15:16+07:00 arm 3-N37-c0-s0 done, peak VRAM 4782 MiB, 
+2026-12-13T11:15:46+07:00 arm 4-N40-c1200-s0.98 start
+2026-12-13T11:19:05+07:00 arm 4-N40-c1200-s0.98 done, peak VRAM 4756 MiB, ubatch <= 8: hits = 631621, misses = 626035 (612739 on the CPU), hit rate = 50.22%
+2026-12-13T11:19:35+07:00 TEST DONE

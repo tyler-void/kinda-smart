@@ -1,0 +1,9 @@
+arm                         en      vi    code     all   first requests       hit rate  peak VRAM
+1-N40-c1200-s0.98         46.9    49.4    46.5    47.6    45.1  47.6  42.7     50.22%    4756
+2-N40-c1200-s1.0          39.0    41.4    39.6    40.0    38.5  38.4  36.4     13.86%    4756
+3-N40-c1200-s0.95         46.1    49.3    45.3    46.9    46.5  47.9  45.0     55.67%    4756
+
+Long prompt (prefill check, one per arm)
+1-N40-c1200-s0.98       10705 tokens read at  316.6 tok/s
+2-N40-c1200-s1.0        10705 tokens read at  332.2 tok/s
+3-N40-c1200-s0.95       10705 tokens read at  337.8 tok/s

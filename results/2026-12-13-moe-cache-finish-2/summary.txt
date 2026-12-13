@@ -1,0 +1,15 @@
+arm                         en      vi    code     all   first requests       hit rate  peak VRAM
+1-N40-c1200-s0.98         47.2    49.6    46.7    47.8    40.4  47.8  43.5     50.22%    4756
+2-N37-c0-s0               39.1    38.2    39.3    38.9    39.9  39.5  39.0          -    4782
+3-N37-c0-s0               39.5    39.3    39.1    39.3    40.2  39.2  39.8          -    4782
+4-N40-c1200-s0.98         48.2    50.1    46.7    48.3    46.0  48.4  43.4     50.22%    4756
+
+Gain over N37-c0-s0 (mean of its 2 arms), same prompts; the bar is N=37's +3.5 to +4.1% (spec §31)
+N40-c1200-s0.98    +23.1%  (95% +19.8 to +26.3%)  by kind: en +21.2%  vi +28.6%  code +19.3%
+
+Long prompt (prefill check, one per arm)
+1-N40-c1200-s0.98       10705 tokens read at  341.1 tok/s
+2-N37-c0-s0             10705 tokens read at  346.4 tok/s
+3-N37-c0-s0             10705 tokens read at  328.9 tok/s
+4-N40-c1200-s0.98       10705 tokens read at  340.7 tok/s
+drift: last N37-c0-s0 arm against the first: +1.1%
