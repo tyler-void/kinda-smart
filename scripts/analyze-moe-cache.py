@@ -29,6 +29,11 @@ if ref and len(settings) > 1:
         h = T975[min(len(g) - 1, 14)] * st.stdev(g) / math.sqrt(len(g))
         print(f"{s:18s} {st.mean(g):+5.1f}%  (95% {st.mean(g)-h:+.1f} to {st.mean(g)+h:+.1f}%)  by kind: "
               + "  ".join(f"{k} {st.mean(100*(mean(s,k,i)/mean(ref,k,i)-1) for i in sorted({i for _,kk,i in val if kk==k})):+.1f}%" for k in kinds))
+import os
+if os.path.exists(f"{run}/long.jsonl"):
+    print("\nLong prompt (prefill check, one per arm)")
+    for r in map(json.loads, open(f"{run}/long.jsonl")):
+        print(f"{r['arm']:22s} {r['prompt_n']:6d} tokens read at {r['prompt_tps']:6.1f} tok/s")
 same = [a for a in arms if setting(a) == ref]
 if len(same) > 1:
     d = [100 * (val[same[-1], k, i] / val[same[0], k, i] - 1) for (a, k, i) in val if a == same[0]]

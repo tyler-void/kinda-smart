@@ -2,13 +2,15 @@
 # Spec §32: decode speed with the MoE expert cache, through llama-server (llama-bench has no such flag).
 # Each arm is N:CACHE_MIB:CPU_SHARE and gets its own server start. Writes only results/<run>/.
 # Usage: scripts/moe-cache-test.sh results/<run> [arm ...]
+#   REST=<s>      pause after every request (default 0); ARM_REST=<s> pause between arms (default 15)
+#   LONG=<file>   after the short requests, one prompt read from <file> (prefill check), written to long.jsonl
 #   default: the share grid, with a run without cache first and last to show drift
 #   final comparison: scripts/moe-cache-test.sh results/<run> 40:1200:<best> 37:0:0 37:0:0 40:1200:<best>
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 RUN=${1:?usage: moe-cache-test.sh results/<run> [N:CACHE:SHARE ...]}; shift
 ARMS=("$@"); [ ${#ARMS[@]} -gt 0 ] || ARMS=(40:0:0 40:1200:0 40:1200:0.5 40:1200:0.8 40:1200:0.95 40:0:0)
-LIMIT=5025; URL=http://127.0.0.1:8080
+LIMIT=5025; URL=http://127.0.0.1:8080; REST=${REST:-0}; ARM_REST=${ARM_REST:-15}; LONG=${LONG:-}
 if pgrep -x 'librewolf|chromium|firefox|Telegram|telegram-deskto' >/dev/null; then echo "STOP: close the browsers and Telegram first (FR-8)"; exit 3; fi
 if pgrep -x 'llama-server|llama-bench' >/dev/null; then echo "STOP: a llama.cpp process is using the GPU; stop it first"; exit 3; fi
 [ -e "$RUN/test.log" ] && { echo "STOP: $RUN already has results"; exit 3; }
@@ -16,7 +18,7 @@ MODEL=$(ls models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/*/UD-IQ4_XS/*-00
 mkdir -p "$RUN"; cp scripts/moe-cache-prompts.json "$RUN/prompts.json"
 log() { echo "$(date -Is) $*" | tee -a "$RUN/test.log"; }
 swap() { free -m | awk '/^Swap:/{print $3}'; }
-SWAP0=$(swap); log "arms: ${ARMS[*]} | scripts: $(git rev-parse --short HEAD) | swap baseline: $SWAP0 MiB"
+SWAP0=$(swap); log "arms: ${ARMS[*]} | rest: ${REST}s per request, ${ARM_REST}s per arm | long prompt: ${LONG:-none}${LONG:+ (sha256 $(sha256sum < "$LONG" | cut -c1-16))} | scripts: $(git rev-parse --short HEAD) | swap baseline: $SWAP0 MiB"
 scripts/env-capture.sh > "$RUN/env.txt"; grep -E 'FileHugePages|FilePmdMapped' /proc/meminfo >> "$RUN/env.txt"
 server=; sampler=
 trap 'kill $server $sampler 2>/dev/null' EXIT
@@ -40,10 +42,17 @@ for arm in "${ARMS[@]}"; do
       jq -c --arg arm "$B" --arg kind "$kind" --argjson k "$k" '{arm:$arm,kind:$kind,k:$k,n:.timings.predicted_n,tps:.timings.predicted_per_second,prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second}' >> "$RUN/requests.jsonl" \
       || { log "ABORT arm $B: request $kind $k failed"; exit 1; }
     grown=$(( $(swap) - SWAP0 )); [ $grown -gt 500 ] && { log "ABORT arm $B: swap grew by $grown MiB"; exit 2; }
+    sleep "$REST"
   done < <(jq -r 'to_entries[]|.key as $l|.value|to_entries[]|[$l,.key,.value]|@tsv' "$RUN/prompts.json")
+  if [ -n "$LONG" ]; then
+    jq -n --rawfile p "$LONG" '{messages:[{role:"user",content:("Summarise this text in three sentences.\n\n"+$p)}],max_tokens:64,temperature:0,cache_prompt:false,chat_template_kwargs:{enable_thinking:false}}' |
+      curl -fsS -m 300 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- |
+      jq -c --arg arm "$B" '{arm:$arm,prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second,n:.timings.predicted_n,tps:.timings.predicted_per_second}' >> "$RUN/long.jsonl" \
+      || { log "ABORT arm $B: long prompt failed"; exit 1; }
+  fi
   kill -INT $server; wait $server; wait $sampler
   peak=$(awk -F, 'NR>1&&$3>m{m=$3} END{print m+0}' "$RUN/sample-$B.csv")
   log "arm $B done, peak VRAM $peak MiB$([ "$peak" -gt $LIMIT ] && echo " FLAG over $LIMIT"), $(grep -oE 'ubatch <= 8: .*hit rate = [0-9.]+%' "$RUN/server-$B.log" | tail -1)"
-  sleep 15
+  sleep "$ARM_REST"
 done
 server=; log "TEST DONE"
