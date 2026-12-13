@@ -1,34 +1,66 @@
 # kinda-smart
 
-How far does a 6 GB laptop GPU get you with Qwen4-35B-A3B, a model five times its size?
+Qwen4-35B-A3B, a 35-billion-parameter mixture-of-experts model, on a 6 GB laptop GPU: measured.
 
-**About 37 tokens per second**, with most of the experts in system RAM and llama.cpp doing the rest.
+The model is five times larger than the GPU's memory. Most of its expert weights stay in system RAM, and llama.cpp moves work between the CPU and the GPU. With the settings below, it writes replies at about 46–47 tokens per second and reads a 10,000-token document in about 13 seconds.
+
+## Hardware and software
+
+| | |
+|---|---|
+| GPU | RTX 3060 Laptop, 6 GB, 80 W limit, PCIe 4.0 x8 (as measured under load) |
+| CPU | Intel i7-11800H, 8 cores |
+| RAM | 32 GB DDR4-3200, dual channel |
+| System | Arch Linux, NVIDIA driver 620.85, CUDA 13.5.1 |
+| Engine | llama.cpp `87fc32a` |
+| Model | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), UD-IQ4_XS (32 GB), **original weights** for every number here |
 
 ## Results
 
-RTX 3060 Laptop (6 GB, 80 W), i7-11800H, 2 × 16 GB DDR4-3200, NVMe. Model: `unsloth/Qwen4-35B-A3B-GGUF`, UD-IQ4_XS (32 GB). llama.cpp `87fc32a`, CUDA 13.5.1. Tokens per second, 2026-12-12.
+Each step was measured against the one before it in a single session, in alternating order (ABBA). Compare the gains, not the absolute speeds between rows: speeds moved by about 5% between sessions (see Method).
 
-| Context | Decode, N = 40 | Decode, N = 37 | Gain at N = 37 (95% interval) | Prefill, N = 40 | Prefill, N = 37 |
+| Step | Compared with | Reply speed (decode) | Prompt reading | Peak VRAM | Data |
 |---|---|---|---|---|---|
-| Empty | 37.4 | 38.9 | +3.8% to +4.3% | 432 | 446 |
-| 4K | 36.9 | 38.2 | +3.0% to +3.9% | 471 | 487 |
-| 16K | 36.5 | 37.9 | +3.5% to +4.0% | 463 | 479 |
-| 32K | 36.2 | 37.4 | +3.4% to +3.7% | 450 | 467 |
+| Move 3 expert layers to the GPU (`--n-cpu-moe` 37 instead of 40) | All experts in RAM | **+3.5% to +4.1%** at 0 to 32K tokens of context | +3.4% to +3.9% | 4,904 MiB at 32K, was 3,642 | [`fr6c-2`](results/2026-12-12-fr6c-2/) |
+| Expert cache, 1,200 MiB, CPU share 0.98, all experts in RAM | `--n-cpu-moe` 37, same VRAM | **48.1 against 39.1 tok/s, +23.1%** (95% interval +19.8 to +26.3); both pairs agree | Unchanged: 341 / 341 against 346 / 329 tok/s (10.7K prompt) | 4,756 MiB against 4,782 | [`moe-cache-finish-2`](results/2026-12-13-moe-cache-finish-2/) |
+| Same cache | No cache at all | About +28% to +32% (preliminary: one arm per share, CPU at its heat limit) | – | – | [`moe-cache`](results/2026-12-12-moe-cache/) |
+| Batch of 2,048 tokens (`-ub 2048`), cache shrunk to 900 MiB to fit | Batch of 512, cache 1,200 MiB | −1.5% (95% −3.0 to 0.0), inside the spread between blocks | **338 / 345 → 790 / 817 tok/s (+137%)**, 10.7K prompt | 4,994 MiB against 4,756 | [`ub-server`](results/2026-12-13-ub-server/), [`ub-bench`](results/2026-12-13-ub-bench/) |
+| CPU threads 4, 6, 12 | 8 threads | All slower (45.5 / 47.1 / 46.5 against 47.7); **8 stays** | – | – | [`threads-grid`](results/2026-12-13-threads-grid/) |
+| **Daily setting:** `--n-cpu-moe 40`, cache 900 MiB, share 0.98, `-b 2048 -ub 2048`, 8 threads | – | **45.8 / 47.4 tok/s** | **790 / 817 tok/s** (10.7K prompt) | **4,994 MiB** of 5,825 usable | [`ub-server`](results/2026-12-13-ub-server/) |
 
-N is `--n-cpu-moe`: how many layers keep their expert weights in RAM. Context is the number of tokens already read. Peak VRAM at 32K is 3642 MiB for N = 40 and 4904 MiB for N = 37, of 5825 usable.
+Pairs like "45.8 / 47.4" are the two blocks of the same setting. Decode is the mean of English, Vietnamese and code prompts, 256 tokens each, after the first request of each kind.
 
-- **Moving three expert layers to the GPU makes decode about 4% faster,** for about 1.25 GB of VRAM.
-- **Long context is cheap.** With 32K tokens in context, decode is 3 to 4% slower than with none.
-- **N = 37 is the lowest that fits** with 800 MiB of VRAM to spare, in the server at 32K context.
-- **The first call after a pause is slower,** by 0 to 3 tok/s. It is left out of the averages.
+## Findings
 
-**How it was measured:** four blocks in the order 40, 37, 37, 40, with five runs per cell and the first one left out, on an idle laptop. The two blocks for each N agree closely. Two earlier sweeps are kept in [`results/`](results/): they had too few runs in a fixed order, and background activity. Absolute speeds moved by about 5% between sessions, so compare N values within one sweep only. One machine, one driver, one quant, and laptop cooling.
+- **A small cache does most of the work.** 1,200 MiB is 7.2% of the expert weights, yet it served 56–66% of the expert lookups while writing.
+- **The cache alone makes things worse.** With CPU share 0, every miss is copied to the GPU: 674 GiB in about 2.4 minutes, and decode was 15% slower than without a cache. Letting the CPU compute most misses (share 0.95–0.98) is what makes it fast.
+- **Share 1.0 freezes the cache.** It stops taking new experts once full, and the hit rate fell to 14%.
+- **A LoRA turns the CPU share off** in this llama.cpp version, so the cache only pays off without an adapter.
+- **Batches above 32 tokens bypass the cache**, so it speeds up writing, not prompt reading. The larger batch does that part.
+- **Long context is cheap here:** decode with 32K tokens of context was 3–4% slower than with none.
 
-## Reproduce it
+## Method
 
-You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. The scripts assume Arch Linux and a wlroots desktop for the environment capture.
+- **Alternating blocks.** Every comparison runs A, B, B, A in one session, with the first run of each cell reported separately. Within a block, runs are not independent, so a 95% interval is only reported when the two blocks of each setting agree.
+- **Rules before results.** Each selection rule (which ubatch, which share, which thread count, when to change the default) was written down before its run. The raw data, commands and environment are in each `results/` folder.
+- **Refuted along the way:**
+  - *"Decode is not limited by the CPU's expert work, at most ~40% of the time."* The first sweep ran N in a fixed order with three runs. Re-run in alternating order on an idle machine, moving 3 of 40 layers gave 3.4–4.1%, which puts the CPU side at roughly half of each token.
+  - *"A fresh page cache uses 2 MiB pages, and that makes a cold boot faster."* After two cold boots, large file pages stayed under 200 MiB while decode was fast.
+  - *"The model download slowed the evening sweep."* The download started after that sweep had ended.
+- **Unexplained drift.** One evening's sweep ran 4–5% slower in absolute terms than the cold-boot runs the next day, in a new position near the air conditioner. An hour of load, swap and CPU heat did not reproduce it; the old position was not re-tested. It does not affect the gains above, because each gain comes from one session in alternating order, which cancels a slow drift.
 
-1. Build llama.cpp inside this folder. `-j 8` is the number of physical cores here.
+## Limits
+
+- One laptop, one driver, one quantization.
+- No answer-quality evaluation yet. A separate study of what the uncensored build costs is planned.
+- All speed numbers are on the original weights, while `chat.sh` defaults to an abliterated build (see below).
+- The daily setting peaks 31 MiB under the VRAM limit used here (usable VRAM minus 800 MiB). Anything that needs more VRAM, such as longer context, must take it from the cache.
+
+## Reproduce
+
+You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. The scripts assume Arch Linux and a wlroots desktop for the environment capture. Close browsers and other heavy programs while measuring.
+
+1. Build llama.cpp inside this folder (`-j 8` is the number of physical cores here):
 
    ```sh
    git clone https://github.com/ggml-org/llama.cpp && git -C llama.cpp checkout 87fc32a
@@ -36,20 +68,24 @@ You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. T
    cmake --build llama.cpp/build -j 8 --target llama-server llama-bench
    ```
 
-2. Download the model (32 GB) by starting the server once. Stop it with Ctrl+C when it says it is listening.
+2. Download the model (32 GB) by starting the server once, then stop it with Ctrl+C:
 
    ```sh
    LLAMA_CACHE=$PWD/models llama.cpp/build/bin/llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --no-mmproj --port 8080 -ngl 99 --n-cpu-moe 40 -c 32768 -fa on --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU
    ```
 
-3. Close your browsers, then run the sweep (about 30 minutes) and leave the machine alone. It alternates N = 40, 37, 37, 40, with five runs per cell.
+3. Run the script for a row. Each writes a `results/` folder with commands, environment and raw output:
 
-   ```sh
-   scripts/sweep.sh results/my-run
-   python3 -I scripts/analyze-sweep.py results/my-run
-   ```
+   | Row | Command | Then |
+   |---|---|---|
+   | `--n-cpu-moe` 37 vs 40 | `ORDER="40 37 37 40" scripts/sweep.sh results/my-sweep` | `python3 -I scripts/analyze-sweep.py results/my-sweep` |
+   | Expert cache shares | `scripts/moe-cache-test.sh results/my-cache` | `python3 -I scripts/analyze-moe-cache.py results/my-cache` |
+   | Best share vs N=37 | `scripts/moe-cache-finish.sh results/my-finish` | same, on `results/my-finish-2` |
+   | Batch size | `scripts/ub-test.sh results/my-ub` | summaries are written into each folder |
+   | Threads | `scripts/threads-test.sh results/my-threads` | same |
+   | Lowest N that fits | `scripts/find-nsafe.sh results/my-nsafe` (set `LIMIT` to your usable VRAM minus 800 MiB) | – |
 
-On another card, find your own lowest N first: set `LIMIT` in `scripts/find-nsafe.sh` to your usable VRAM minus 800 MiB, then run `scripts/find-nsafe.sh results/my-nsafe`.
+   `scripts/publish_gate.py` blocks a push that would leak private details. Its private terms file is not in this repository.
 
 ## Chat with it
 
@@ -82,17 +118,6 @@ mkdir -p models/lora && curl -L -o models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA
 ```
 
 `scripts/chat.sh uncensored` still works and starts the default.
-
-## Scripts
-
-| Script | Does |
-|---|---|
-| `env-capture.sh` | Prints the environment for a run |
-| `find-nsafe.sh` | Finds the lowest N that fits in VRAM |
-| `sweep.sh`, `sample.sh` | Runs the benchmark and samples clocks, temperatures and memory |
-| `analyze-sweep.py` | Summarises a sweep and compares N values with 95% intervals |
-| `chat.sh`, `dial.sh`, `build-ui.sh` | Chat server, add-on strength, chat page with the control |
-| `publish_gate.py` | Blocks a push that would leak private details |
 
 Contributors: run `git config core.hooksPath .githooks` once. The gate needs `gitleaks` and a private terms file.
 
