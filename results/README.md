@@ -24,3 +24,4 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-13-ub-probe` | Peak VRAM of the server at ubatch 2048 with a shrinking cache | Yes, for the cache size (900 MiB) |
 | `2026-12-13-ub-server` | Chat config against cache 900 + ubatch 2048, ABBA, with a 10.7K-token prompt per arm | **Yes** |
 | `2026-12-13-threads-grid` | Server decode with the cache at -t 8 / 4 / 12 / 6 | Yes: -t 8 stays (single arms, no ABBA) |
+| `2026-12-13-chat-speed` | Real chat speed on the abliterated build: 8 prompts sent directly, typed in the browser, then directly again | Notes only: not original weights (D-006) |

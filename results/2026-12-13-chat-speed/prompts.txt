@@ -1,0 +1,8 @@
+Explain how a bicycle stays upright, in about 150 words.
+Give three tips for sleeping better, one sentence each.
+Describe how coffee is roasted, in about 150 words.
+Write a short poem about rain on a tin roof.
+Giải thích vì sao bầu trời có màu xanh, khoảng 100 từ.
+Viết một đoạn văn ngắn về Hà Nội vào mùa thu.
+Write a Python function that checks whether a string is a palindrome, with two tests.
+Explain what a hash map is to a beginner, in about 120 words.
