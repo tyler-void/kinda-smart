@@ -2,7 +2,8 @@
 # Lean chat launcher: check that the machine has room for the model, then start scripts/chat.sh.
 # Reads /proc, nvidia-smi, fincore and ps only. No sudo. Never stops or closes anything: it only suggests.
 #
-# Usage: scripts/launch.sh [uncensored|original] [--check] [--json] [--warm]
+# Usage: scripts/launch.sh [uncensored|original] [--check] [--json] [--warm] [--allow-unreviewed-template]
+#   --allow-unreviewed-template   start even if the model's chat template is not one reviewed below (see the note there)
 #   --check   preflight only, start nothing
 #   --json    preflight as JSON (implies --check), for a local web UI
 #   --warm    after starting, read the model's first file into the page cache and report how much stayed
@@ -12,14 +13,15 @@
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-WHICH=uncensored; CHECK=; JSON=; WARM=
+WHICH=uncensored; CHECK=; JSON=; WARM=; ALLOW_TEMPLATE=
 for a in "$@"; do
   case $a in
     uncensored|original) WHICH=$a ;;
     --check) CHECK=1 ;;
     --json) JSON=1; CHECK=1 ;;
     --warm) WARM=1 ;;
-    *) echo "usage: scripts/launch.sh [uncensored|original] [--check] [--json] [--warm]"; exit 1 ;;
+    --allow-unreviewed-template) ALLOW_TEMPLATE=1 ;;
+    *) echo "usage: scripts/launch.sh [uncensored|original] [--check] [--json] [--warm] [--allow-unreviewed-template]"; exit 1 ;;
   esac
 done
 
@@ -37,6 +39,16 @@ BASE_VRAM=29          # MiB the desktop holds on the NVIDIA GPU when nothing els
 cached() { [ -n "$1" ] && fincore --bytes --noheadings --output RES "$1" 2>/dev/null | awk '{print $1+0}' || echo 0; }
 gib() { awk -v b="$1" 'BEGIN{printf "%.1f", b/1073741824}'; }
 meminfo() { awk -v k="$1:" '$1==k{print $2*1024}' /proc/meminfo; }
+
+# ---------- chat template ----------
+# A GGUF file carries its own chat template, which can hide instructions for AI agents (malicious repos on Hugging Face
+# did this in 2026). Only templates read and checked by hand may start. Hash = scripts/gguf-template-sha.py, which covers
+# every template key in the file. To add one: review the template text, then add its hash here.
+REVIEWED_TEMPLATES=(
+  f5e2f59f45f379230925177f29b753f3c2b0716a6b8df15a911c0f4bce34e651   # Unsloth Qwen4-35B-A3B UD-IQ4_XS; SC117's build has the same, 2026-12-18
+)
+TEMPLATE_SHA=$(python3 -I scripts/gguf-template-sha.py "$FILE" 2>/dev/null || echo unreadable)
+TEMPLATE_OK=; for h in "${REVIEWED_TEMPLATES[@]}"; do [ "$TEMPLATE_SHA" = "$h" ] && TEMPLATE_OK=1; done
 
 # ---------- model and page cache ----------
 SIZE=$(stat -L -c %s "$FILE")
@@ -118,6 +130,7 @@ if [ "$CPU_OTHERS" -ge 50 ]; then LEVEL=yellow; REASON="other programs use ${CPU
 if [ -n "$OTHER_GPU" ]; then LEVEL=yellow; REASON="another program uses the NVIDIA GPU: $OTHER_GPU"; fi
 if [ "$DEFICIT" -gt 0 ]; then LEVEL=yellow; REASON="RAM is $(gib "$DEFICIT") GiB short of the safety margin"; fi
 if [ "$AVAIL" -lt "$TARGET" ]; then LEVEL=red; REASON="RAM is $(gib $(( TARGET - AVAIL ))) GiB short: the model will be read from disk while you chat"; fi
+if [ -z "$TEMPLATE_OK" ]; then LEVEL=red; REASON="the model's chat template is not a reviewed one (sha256 ${TEMPLATE_SHA:0:16}): it could carry hidden instructions"; fi
 if [ "$VRAM_ROOM" -lt "$VRAM_NEED" ]; then LEVEL=red; REASON="VRAM: $VRAM_ROOM MiB free for the model, it needs $VRAM_NEED MiB"; fi
 case $RUNNING_MODEL in
   *abliterated*|*uncensored*) RUN_WHICH=uncensored ;;
@@ -128,7 +141,8 @@ esac
 # ---------- output ----------
 if [ -n "$JSON" ]; then
   esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
-  printf '{"model":"%s","file1_bytes":%s,"file1_cached_bytes":%s,"file1_cached_pct":%s,"other_model_cached_bytes":%s,' "$WHICH" "$SIZE" "$CACHED" "$PCT" "$OTHER_CACHED"
+  printf '{"template_sha256":"%s","template_reviewed":%s,' "$TEMPLATE_SHA" "$([ -n "$TEMPLATE_OK" ] && echo true || echo false)"
+  printf '"model":"%s","file1_bytes":%s,"file1_cached_bytes":%s,"file1_cached_pct":%s,"other_model_cached_bytes":%s,' "$WHICH" "$SIZE" "$CACHED" "$PCT" "$OTHER_CACHED"
   printf '"mem_available_bytes":%s,"room_needed_bytes":%s,"swap_used_bytes":%s,"zram_real_bytes":%s,' "$AVAIL" "$ROOM_NEEDED" "$SWAP_USED" "$ZRAM_REAL"
   printf '"apps_pss_bytes":{%s},' "$(echo "$APPS" | head -8 | awk '{b=$1; $1=""; sub(/^ /,""); gsub(/"/,"\\\""); printf "%s\"%s\":%s", (n++?",":""), $0, b}')"
   printf '"suggest_close":"%s","vram_usable_mib":%s,"vram_used_mib":%s,"vram_room_mib":%s,"vram_needed_mib":%s,"other_gpu_apps":"%s",' "$(esc "$SUGGEST")" "$USABLE" "$VUSED" "$VRAM_ROOM" "$VRAM_NEED" "$(esc "$OTHER_GPU")"
@@ -138,6 +152,7 @@ fi
 
 C=; N=; if [ -t 1 ]; then case $LEVEL in green) C=$'\e[32m' ;; yellow) C=$'\e[33m' ;; *) C=$'\e[31m' ;; esac; N=$'\e[0m'; fi
 echo "Model:   $WHICH  ($(basename "$FILE"))"
+echo "         chat template: $([ -n "$TEMPLATE_OK" ] && echo "reviewed" || echo "NOT REVIEWED") (sha256 ${TEMPLATE_SHA:0:16})"
 echo "         file 1 in RAM: $PCT% ($(gib "$CACHED") of $(gib "$SIZE") GiB); full speed needs about $NEED_FRAC%"
 [ "$OTHER_CACHED" -gt $((GIB/2)) ] && echo "         the other model's file 1 also holds $(gib "$OTHER_CACHED") GiB of cache; it is dropped first when room is needed"
 echo "RAM:     available $(gib "$AVAIL") GiB; needed $(gib "$ROOM_NEEDED") GiB ($NEED_FRAC% of file 1 = $(gib "$TARGET") + margin $(gib "$MARGIN"))"
@@ -152,6 +167,10 @@ echo "CPU:     load $LOAD1 / $LOAD5; busiest over 3 s: $CPU_TOP"
 echo "Verdict: ${C}${LEVEL}${N}: $REASON"
 
 [ -n "$CHECK" ] && exit 0
+if [ -z "$TEMPLATE_OK" ] && [ -z "$ALLOW_TEMPLATE" ]; then
+  echo "Not starting: the chat template is not a reviewed one. Read it first, then add its hash to REVIEWED_TEMPLATES in this script,"
+  echo "or start anyway with --allow-unreviewed-template (only without agent tools)."; exit 2
+fi
 if [ -n "$PORT_BUSY" ]; then echo "A chat server already answers on port 8080: not starting another. Open http://localhost:8080"; exit 0; fi
 
 if [ "$LEVEL" = red ]; then read -r -p "Start chat? [y/N] " ans; [[ $ans =~ ^[Yy] ]] || exit 0
