@@ -1,5 +1,6 @@
 # Rebuilt or downloaded, see README
 /llama.cpp/
+/llama.cpp-*/
 /models/
 /ui/dist/
 
