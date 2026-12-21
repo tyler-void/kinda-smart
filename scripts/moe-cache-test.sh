@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Spec §32: decode speed with the MoE expert cache, through llama-server (llama-bench has no such flag).
-# Each arm is N:CACHE_MIB:CPU_SHARE[:EXTRA] and gets its own server start. EXTRA: server flags joined by +, e.g. -ub+2048+-b+2048. Writes only results/<run>/.
+# Each arm is N:CACHE_MIB:CPU_SHARE[:EXTRA[:BUILD]] and gets its own server start. EXTRA: server flags joined by +, e.g. -ub+2048+-b+2048.
+# BUILD: old (llama.cpp/, default) or new (llama.cpp-6a72ead/). N=raw: EXTRA is the whole set of cache, placement and load flags. Writes only results/<run>/.
 # Usage: scripts/moe-cache-test.sh results/<run> [arm ...]
 #   REST=<s>      pause after every request (default 0); ARM_REST=<s> pause between arms (default 15)
 #   LONG=<file>   after the short requests, one prompt read from <file> (prefill check), written to long.jsonl
@@ -27,10 +28,14 @@ trap 'exit 130' INT TERM
 
 i=0
 for arm in "${ARMS[@]}"; do
-  IFS=: read -r N CACHE SHARE EXTRA <<< "$arm"; i=$((i+1)); B="$i-N$N-c$CACHE-s$SHARE${EXTRA:+-x${EXTRA//[^a-z0-9]/}}"
-  cmd=(llama.cpp/build/bin/llama-server -m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4
-    -ngl 99 --n-cpu-moe "$N" -c 32768 -fa on --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU)
-  [ "$CACHE" -gt 0 ] && cmd+=(--moe-cache-mib "$CACHE" --moe-cache-cpu-share "$SHARE")
+  IFS=: read -r N CACHE SHARE EXTRA BUILD <<< "$arm"; i=$((i+1)); BUILD=${BUILD:-old}
+  BIN=llama.cpp/build/bin; [ "$BUILD" = new ] && BIN=llama.cpp-6a72ead/build/bin
+  B="$i-$BUILD-N$N-c$CACHE-s$SHARE${EXTRA:+-x$(printf %s "${EXTRA//[^a-z0-9]/}" | cut -c1-40)}"
+  cmd=("$BIN/llama-server" -m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4 -ngl 99 -c 32768 -fa on --lazy-mode on -ot per_layer_token_embd=CPU)
+  if [ "$N" != raw ]; then
+    cmd+=(--n-cpu-moe "$N"); [[ "${EXTRA:-}" == *-lm+* ]] || cmd+=(--load-mode mmap)
+    [ "$CACHE" -gt 0 ] && cmd+=(--moe-cache-mib "$CACHE" --moe-cache-cpu-share "$SHARE")
+  fi
   [ -n "${EXTRA:-}" ] && cmd+=(${EXTRA//+/ })
   echo "${cmd[*]}" | tee -a "$RUN/cmd.txt"; log "arm $B start"
   "${cmd[@]}" > "$RUN/server-$B.log" 2>&1 & server=$!
@@ -54,7 +59,9 @@ for arm in "${ARMS[@]}"; do
   fi
   kill -INT $server; wait $server; wait $sampler
   peak=$(awk -F, 'NR>1&&$3>m{m=$3} END{print m+0}' "$RUN/sample-$B.csv")
-  log "arm $B done, peak VRAM $peak MiB$([ "$peak" -gt $LIMIT ] && echo " FLAG over $LIMIT"), $(grep -oE 'ubatch <= 8: .*hit rate = [0-9.]+%' "$RUN/server-$B.log" | tail -1)"
+  ingraph=$(grep -q "look up and fill the cache within the graph" "$RUN/server-$B.log" && echo "in-graph lookup: yes" || echo "in-graph lookup: no")
+  pss=$(awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i=="pss_kib")c=i} NR>1&&c&&$c>m{m=$c} END{printf "%.1f", m/1048576}' "$RUN/sample-$B.csv")
+  log "arm $B done, $ingraph, peak PSS $pss GiB, peak VRAM $peak MiB$([ "$peak" -gt $LIMIT ] && echo " FLAG over $LIMIT"), $(grep -oE 'ubatch <= 8: .*hit rate = [0-9.]+%' "$RUN/server-$B.log" | tail -1)"
   sleep "$ARM_REST"
 done
 server=; log "TEST DONE"

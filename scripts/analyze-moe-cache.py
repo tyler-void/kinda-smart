@@ -13,7 +13,7 @@ log = open(f"{run}/test.log").read()
 print(f"{'arm':22s}" + "".join(f"{k:>8s}" for k in kinds) + "     all   first requests       hit rate  peak VRAM")
 for a in arms:
     m = [st.mean(v for (x, k, _), v in val.items() if x == a and k == kind) for kind in kinds]
-    done = re.search(rf"arm {re.escape(a)} done, peak VRAM (\d+) MiB( FLAG)?.*?(?:hit rate = ([0-9.]+)%)?$", log, re.M)
+    done = re.search(rf"arm {re.escape(a)} done, (?:.*?)peak VRAM (\d+) MiB( FLAG)?.*?(?:hit rate = ([0-9.]+)%)?$", log, re.M)
     print(f"{a:22s}" + "".join(f"{x:8.1f}" for x in m) + f"{st.mean(v for (x, _, _), v in val.items() if x == a):8.1f}   "
           + " ".join(f"{r['tps']:5.1f}" for r in rows if r["arm"] == a and r["k"] == 0)
           + f"   {(done[3] + '%') if done and done[3] else '-':>8s}  {done[1] if done else '?':>6s}{' OVER' if done and done[2] else ''}")
