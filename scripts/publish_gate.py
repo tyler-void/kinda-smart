@@ -49,6 +49,40 @@ def rules():
     return out
 
 
+def results_folders(tip):
+    """Every results/ folder named in results/README.md (and linked from README.md) must be tracked at the pushed tip."""
+    missing = []
+    try:
+        idx = git("show", f"{tip}:results/README.md").decode()
+    except RuntimeError:
+        return missing
+    tracked = {p.split("/")[1] for p in git("ls-tree", "-r", "--name-only", tip, "results/").decode().split() if p.count("/") >= 2}
+    names = set()
+    for line in idx.splitlines():
+        if not line.startswith("| `"):
+            continue
+        toks = re.findall(r"`([^`]+)`", line.split("|")[1])
+        if not toks:
+            continue
+        base = toks[0]; names.add(base)
+        for t in toks[1:]:
+            if t.startswith("-"):
+                # shorthand: `2026-12-26-b12`, `-b12-probe` or `...-ac3-load-1`, `-load-2`
+                head = "-" + t[1:].split("-")[0]
+                i = base.rfind(head)
+                names.add((base[:i] if i > 0 else base[:10]) + t)
+            else:
+                names.add(t)
+    try:
+        names |= set(re.findall(r"\(results/([^/)\s]+)/\)", git("show", f"{tip}:README.md").decode()))
+    except RuntimeError:
+        pass
+    for n in sorted(names):
+        if re.match(r"\d{4}-\d{2}-\d{2}-", n) and n not in tracked:
+            missing.append(f"results/{n}/ is named in the README but not tracked")
+    return missing
+
+
 def main():
     revs = sys.argv[1:] or ["--all"]
     checks, bad = rules(), set()
@@ -83,8 +117,13 @@ def main():
     r = subprocess.run(["gitleaks", "git", "--no-banner", "--redact", "--log-opts", " ".join(revs)], capture_output=True)
     if r.returncode:
         bad.add("gitleaks: " + r.stderr.decode(errors="replace").strip().splitlines()[-1])
+    tip = revs[-1] if revs != ["--all"] else "HEAD"
+    gaps = results_folders(tip)
     for b in sorted(bad):
         print("LEAK", b, file=sys.stderr)
+    for g in gaps:
+        print("MISSING", g, file=sys.stderr)
+    if gaps: bad.add("missing results folders")
     print(f"publish gate: {'FAIL' if bad else 'pass'} ({len(commits)} commits, {blobs} blobs, {len(checks)} rules)", file=sys.stderr)
     return 1 if bad else 0
 

@@ -1,0 +1,5 @@
+2026-12-26T19:39:30+07:00 text: llama.cpp/tools/server/README.md (sha256 496f8ab013225dfe), 11,000 bytes per turn | swap at start: 777 MiB | scripts 52d06c7
+2026-12-26T19:41:32+07:00 next turn would pass ~31000 tokens: stopping at 28280
+I llama_moe_cache: ubatch <= 8: hits = 324213, misses = 340313 (327743 on the CPU), hit rate = 48.79%, uploaded = 20426.25 MiB
+max context 28280 tokens, peak VRAM 4922 MiB (limit 5025)
+2026-12-26T19:41:32+07:00 LONG CHAT DONE
