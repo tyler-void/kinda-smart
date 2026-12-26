@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Summarise a B-7 run: python3 -I scripts/analyze-b7.py results/<run>. Read-only.
+
+Each kind's first request (k=0) is left out of every mean. ABBA arms are compared prompt by prompt with arm (a):
+the gain is the mean over prompts of (arm / a - 1), each side averaged over its blocks, with a 95% t interval.
+Rules (written before the run, ops notes "B-7 rules"): an arm changes the daily config only if the interval's lower end
+is above 0 and its 10.7K-prompt read speed is no lower than (a)'s by more than the arm's own between-block spread.
+"""
+import json, math, re, statistics as st, sys
+run = sys.argv[1]
+rows = [json.loads(l) for l in open(f"{run}/requests.jsonl")]
+longs = {r["block"]: r for r in map(json.loads, open(f"{run}/long.jsonl"))}
+log = open(f"{run}/test.log").read()
+T975 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23}
+kinds = list(dict.fromkeys(r["kind"] for r in rows))
+blocks = list(dict.fromkeys(r["block"] for r in rows))
+meas = lambda b: [r for r in rows if r["block"] == b and r["k"] > 0]
+
+print("Fit probes (peak VRAM on the 10.7K prompt, limit 5025 MiB)")
+for line in open(f"{run}/fit.tsv"):
+    n, s, loaded, peak, info = line.rstrip("\n").split("\t")
+    print(f"  {n:24s} {'did not load' if loaded == '0' else peak + ' MiB':>12s}  {info}")
+for m in re.finditer(r"(FIT [bcd]: .*|PICK d: .*|n-max \d: .*)$", log, re.M):
+    print("  " + m[1])
+
+print(f"\n{'block':10s} {'setting':24s}" + "".join(f"{k:>7s}" for k in kinds) + "    all  accept   10.7K read  peak VRAM  hit rate")
+for b in blocks:
+    m = meas(b); dn = sum(r["draft_n"] for r in m); da = sum(r["draft_n_accepted"] for r in m)
+    line = re.search(rf"block {re.escape(b)} done, peak VRAM (\d+) MiB[^\n]*", log)
+    hit = re.search(r"hit rate = ([0-9.]+)%", line[0]) if line else None
+    done = (None, line[1], hit[1] if hit else None) if line else None
+    print(f"{b:10s} {m[0]['setting']:24s}" + "".join(f"{st.mean(r['tps'] for r in m if r['kind'] == k):7.1f}" for k in kinds)
+          + f" {st.mean(r['tps'] for r in m):6.1f}  {(f'{100*da/dn:5.1f}%') if dn else '    -'}  {longs[b]['prompt_tps']:8.0f} t/s  {done[1] if done else '?':>6s} MiB  {(done[2] + '%') if done and done[2] else '-':>7s}")
+cut = [r for r in rows if r["k"] == 0]
+print("first requests (k=0, left out): " + "  ".join(f"{r['block']}/{r['kind']} {r['tps']:.1f}" for r in cut))
+
+abba = [b for b in blocks if re.match(r"\d+-[a-d]$", b)]
+arm_of = lambda b: b.split("-")[1]
+arms = list(dict.fromkeys(map(arm_of, abba)))
+if "a" in arms:
+    key = sorted({(r["kind"], r["k"]) for r in rows if r["k"] > 0})
+    v = lambda a, kk: st.mean(r["tps"] for r in rows if r["block"] in abba and arm_of(r["block"]) == a and (r["kind"], r["k"]) == kk)
+    read = lambda a: [longs[b]["prompt_tps"] for b in abba if arm_of(b) == a]
+    spread = lambda a: max(read(a)) - min(read(a))
+    pooled = lambda a: [st.mean(r["tps"] for r in meas(b)) for b in abba if arm_of(b) == a]
+    print("\nArms against (a), mirrored ABBA")
+    for a in arms:
+        print(f"  ({a}) pooled decode by block: {', '.join(f'{x:.2f}' for x in pooled(a))}  (spread {max(pooled(a)) - min(pooled(a)):.2f} tok/s);"
+              f" 10.7K read by block: {', '.join(f'{x:.0f}' for x in read(a))} (spread {spread(a):.0f} tok/s)")
+    for a in arms:
+        if a == "a": continue
+        g = [100 * (v(a, kk) / v("a", kk) - 1) for kk in key]
+        h = T975[min(len(g) - 1, 10)] * st.stdev(g) / math.sqrt(len(g)); lo = st.mean(g) - h
+        rd = st.mean(read(a)) - st.mean(read("a"))
+        ok_read = rd >= -spread(a)
+        print(f"  ({a}) decode {st.mean(g):+5.1f}% (95% {lo:+.1f} to {st.mean(g)+h:+.1f}%), by kind: "
+              + "  ".join(f"{k} {st.mean(100*(v(a,kk)/v('a',kk)-1) for kk in key if kk[0]==k):+.1f}%" for k in kinds)
+              + f" | 10.7K read {rd:+.0f} tok/s vs (a), own spread {spread(a):.0f}"
+              + f" | rule: {'PASS' if lo > 0 and ok_read else 'no change'}"
+              + ("" if lo > 0 else " (interval not above 0)") + ("" if ok_read else " (read slower than its spread)"))
