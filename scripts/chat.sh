@@ -12,7 +12,7 @@ export LLAMA_CACHE=$PWD/models
 UI_CONFIG=(); [ -f local/ui-config.json ] && UI_CONFIG=(--ui-config-file local/ui-config.json)
 case "${1:-uncensored}" in
   original)
-    # stays on 87fc32a: the add-on path was tested there, and without a CPU share the new cache gains don't apply
+    # stays on 87fc32a until tested on 6a72ead with the add-on (borrowing and the ub 4096 prompt gain don't need the CPU share)
     # --lora-scaled FILE:0, not --lora-init-without-apply: at 87fc32a the server still runs that at strength 1
     model=(-hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --offline --no-mmproj
       --lora-scaled models/lora/Qwen4-35B-A3B-abliterated-P3-LoRA-r2-F16.gguf:0) ;;
