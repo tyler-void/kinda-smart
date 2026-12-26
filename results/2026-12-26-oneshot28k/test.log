@@ -1,0 +1,7 @@
+2026-12-26T19:48:10+07:00 text: first 95065 bytes of llama.cpp/tools/server/README.md (sha256 of file 496f8ab013225dfe) = 27925 tokens | swap at start: 775 MiB | VRAM at idle: 4816 MiB | scripts 9a5d402
+prompt 27963 tokens at 1174 tok/s, reply 155 tokens at 43.4 tok/s
+2026-12-26T19:48:38+07:00 peak VRAM 4976 MiB (limit 5025) | peak RssAnon 905 MiB | peak swap 775 MiB (0 MiB above the start)
+      1 I sched_reserve:      CUDA0 compute buffer size =  1060.63 MiB
+      1 I sched_reserve:  CUDA_Host compute buffer size =   257.49 MiB
+      1 W ~llama_context:      CUDA0 compute buffer size of 1128.8760 MiB, does not match expectation of 1060.6251 MiB
+2026-12-26T19:48:39+07:00 ONESHOT DONE

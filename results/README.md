@@ -28,3 +28,4 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-26-b12`, `-b12-probe` | B-12 first run: old vs new llama.cpp; stopped when `-lm none` (~16.6 GiB pinned) pushed swap up | No: single blocks; shows that `-ub 4096` needs a smaller cache and that `-lm none` presses RAM too hard here |
 | `2026-12-26-b12b`, `-b12b-probe` | B-12 second run: old daily, new daily, new `-ub 4096` with a 500 MiB cache, mirrored ABBA | **Yes, the upgrade result** (`summary.txt`) |
 | `2026-12-26-ctx28k` | One conversation grown to 28K tokens on the daily config (original weights, 6a72ead): VRAM, RssAnon and swap per turn | For VRAM and memory: yes. Speeds: no, repeated reference text (notes only) |
+| `2026-12-26-oneshot28k` | One fresh 27,963-token prompt in a single message on the daily config (original weights, 6a72ead) | For VRAM: yes. Speeds: no, reference text (notes only) |
