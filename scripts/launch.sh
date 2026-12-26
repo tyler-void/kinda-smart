@@ -9,7 +9,7 @@
 #   --warm    after starting, read the model's first file into the page cache and report how much stayed
 #
 # Thresholds come from measurements in the project notes: full speed needs about 95% of the model's
-# first file in page cache, and the daily config peaks at 4,994 MiB of VRAM.
+# first file in page cache, and the daily config peaks at 4,996 MiB of VRAM.
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 
@@ -33,7 +33,7 @@ if [ "$WHICH" = uncensored ]; then FILE=$UNC; OTHER=$ORI; else FILE=$ORI; OTHER=
 GIB=1073741824
 NEED_FRAC=95          # % of file 1 needed in page cache for full speed (measured)
 MARGIN=$((2 * GIB))   # room left for the browser and the server's own memory
-PEAK_VRAM=4994        # MiB, daily config, total memory.used including the desktop's ~29 MiB
+PEAK_VRAM=4996        # MiB, daily config (B-12: 6a72ead, ub 4096, cache 500), total memory.used incl. the desktop's ~29 MiB
 BASE_VRAM=29          # MiB the desktop holds on the NVIDIA GPU when nothing else runs
 
 cached() { [ -n "$1" ] && fincore --bytes --noheadings --output RES "$1" 2>/dev/null | awk '{print $1+0}' || echo 0; }

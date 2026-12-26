@@ -1,0 +1,23 @@
+arm                         en      vi    code     all   first requests       hit rate  peak VRAM
+1-old-N40-c900-s0.98-xb2048ub2048    45.6    48.4    43.7    45.9    45.5  40.0  43.4     46.43%    4994
+2-new-N40-c900-s0.98-xb2048ub2048    46.9    48.8    45.9    47.2    46.6  48.6  42.3     51.80%    4738
+3-new-N40-c500-s0.98-xb4096ub4096    48.4    49.9    47.1    48.5    46.5  47.6  43.1     54.12%    4996
+4-new-N40-c500-s0.98-xb4096ub4096    47.3    50.8    47.5    48.6    44.6  46.8  43.9     54.12%    4996
+5-new-N40-c900-s0.98-xb2048ub2048    46.8    48.7    46.1    47.2    46.6  46.9  42.5     51.80%    4738
+6-old-N40-c900-s0.98-xb2048ub2048    45.6    49.1    45.6    46.8    45.8  47.6  43.1     46.43%    4994
+
+Gain over old-N40-c900-s0.98-xb2048ub2048 (mean of its 2 arms), same prompts; the bar is N=37's +3.5 to +4.1% (spec §31)
+new-N40-c900-s0.98-xb2048ub2048  +1.9%  (95% +0.8 to +3.1%)  by kind: en +2.8%  vi -0.0%  code +3.1%
+new-N40-c500-s0.98-xb4096ub4096  +4.8%  (95% +3.4 to +6.2%)  by kind: en +5.1%  vi +3.3%  code +6.0%
+
+Long prompt (prefill check, one per arm)
+1-old-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  740.1 tok/s
+2-new-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  764.4 tok/s
+3-new-N40-c500-s0.98-xb4096ub4096  10705 tokens read at  971.8 tok/s
+4-new-N40-c500-s0.98-xb4096ub4096  10705 tokens read at 1110.7 tok/s
+5-new-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  788.7 tok/s
+6-old-N40-c900-s0.98-xb2048ub2048  10705 tokens read at  709.2 tok/s
+drift: last old-N40-c900-s0.98-xb2048ub2048 arm against the first: +2.0%
+between-block spread old-N40-c900-s0.98-xb2048ub2048: 0.90 tok/s
+between-block spread new-N40-c900-s0.98-xb2048ub2048: 0.01 tok/s
+between-block spread new-N40-c500-s0.98-xb4096ub4096: 0.07 tok/s

@@ -1,0 +1,5 @@
+{
+  "en": ["Explain how a bicycle stays upright.", "Describe how coffee is grown, processed and roasted.", "Summarise the causes of the First World War.", "Give advice to someone moving to a new city alone.", "Explain how vaccines train the immune system."],
+  "vi": ["Giải thích vì sao bầu trời có màu xanh.", "Hướng dẫn cách nấu một nồi phở bò tại nhà.", "Trình bày lợi ích của việc đọc sách mỗi ngày.", "Mô tả quá trình hình thành một cơn bão.", "Viết một câu chuyện ngắn về một người thợ sửa đồng hồ."],
+  "code": ["Write a Python class for an LRU cache with tests.", "Write a TypeScript function that debounces async calls, and explain it.", "Write a SQL schema and three queries for a small library.", "Write a Rust function that parses a CSV line with quoted fields.", "Write a Bash script that rotates log files and keeps the last seven."]
+}

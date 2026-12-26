@@ -1,0 +1,5 @@
+2026-12-26T18:35:55+07:00 RAM available at start: 27 GiB | old 87fc32a | new 6a72ead | scripts 4c3c775
+0.02.668.819 W common_moe_cache_fit: the devices have no room for a MoE cache, nothing is changed
+2026-12-26T18:36:06+07:00 the fit logged no command line: arm (c) skipped
+2026-12-26T18:36:36+07:00 order: 40:900:0.98:-b+2048+-ub+2048:old 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048+-lm+none:new 40:900:0:-b+2048+-ub+2048+-lm+none:new 40:900:0:-b+2048+-ub+2048+-lm+none:new 40:900:0.98:-b+2048+-ub+2048+-lm+none:new 40:900:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+2048+-ub+2048:old
+2026-12-26T18:47:51+07:00 ABORT in the arms

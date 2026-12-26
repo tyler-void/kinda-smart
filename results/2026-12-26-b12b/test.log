@@ -1,0 +1,14 @@
+2026-12-26T18:52:08+07:00 arms: 40:900:0.98:-b+2048+-ub+2048:old 40:900:0.98:-b+2048+-ub+2048:new 40:500:0.98:-b+4096+-ub+4096:new 40:500:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+2048+-ub+2048:old | rest: 5s per request, 30s per arm | long prompt: results/2026-12-26-b12b-long-prompt.txt (sha256 c69569e87a7e514a) | scripts: 40a34cd | swap baseline: 791 MiB
+2026-12-26T18:52:08+07:00 arm 1-old-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T18:55:16+07:00 arm 1-old-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 23.1 GiB, peak VRAM 4994 MiB, ubatch <= 8: hits = 583949, misses = 673697 (659558 on the CPU), hit rate = 46.43%
+2026-12-26T18:55:46+07:00 arm 2-new-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T18:58:49+07:00 arm 2-new-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 23.5 GiB, peak VRAM 4738 MiB, ubatch <= 8: hits = 651517, misses = 606127 (592926 on the CPU), hit rate = 51.80%
+2026-12-26T18:59:19+07:00 arm 3-new-N40-c500-s0.98-xb4096ub4096 start
+2026-12-26T19:02:17+07:00 arm 3-new-N40-c500-s0.98-xb4096ub4096 done, in-graph lookup: no, peak PSS 23.2 GiB, peak VRAM 4996 MiB, ubatch <= 8: hits = 680702, misses = 576953 (563994 on the CPU), hit rate = 54.12%
+2026-12-26T19:02:47+07:00 arm 4-new-N40-c500-s0.98-xb4096ub4096 start
+2026-12-26T19:05:45+07:00 arm 4-new-N40-c500-s0.98-xb4096ub4096 done, in-graph lookup: no, peak PSS 23.7 GiB, peak VRAM 4996 MiB, ubatch <= 8: hits = 680702, misses = 576953 (563994 on the CPU), hit rate = 54.12%
+2026-12-26T19:06:15+07:00 arm 5-new-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T19:09:18+07:00 arm 5-new-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 23.6 GiB, peak VRAM 4738 MiB, ubatch <= 8: hits = 651517, misses = 606127 (592926 on the CPU), hit rate = 51.80%
+2026-12-26T19:09:48+07:00 arm 6-old-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T19:12:53+07:00 arm 6-old-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 23.3 GiB, peak VRAM 4994 MiB, ubatch <= 8: hits = 583949, misses = 673697 (659558 on the CPU), hit rate = 46.43%
+2026-12-26T19:13:23+07:00 TEST DONE

@@ -12,7 +12,7 @@ The model is five times larger than the GPU's memory. Most of its expert weights
 | CPU | Intel i7-11800H, 8 cores |
 | RAM | 32 GB DDR4-3200, dual channel |
 | System | Arch Linux, NVIDIA driver 620.85, CUDA 13.5.1 |
-| Engine | llama.cpp `87fc32a` |
+| Engine | llama.cpp `87fc32a`; the last step and the daily setting use `6a72ead` |
 | Model | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), UD-IQ4_XS (32 GB), **original weights** for every number here |
 
 ## Results
@@ -25,8 +25,9 @@ Each step was measured against the one before it in a single session, in alterna
 | Expert cache, 1,200 MiB, CPU share 0.98, all experts in RAM | `--n-cpu-moe` 37, same VRAM | **48.1 against 39.1 tok/s, +23.1%** (95% interval +19.8 to +26.3); both pairs agree | Unchanged: 341 / 341 against 346 / 329 tok/s (10.7K prompt) | 4,756 MiB against 4,782 | [`moe-cache-finish-2`](results/2026-12-13-moe-cache-finish-2/) |
 | Same cache | No cache at all | About +28% to +32% (preliminary: one arm per share, CPU at its heat limit) | – | – | [`moe-cache`](results/2026-12-12-moe-cache/) |
 | Batch of 2,048 tokens (`-ub 2048`), cache shrunk to 900 MiB to fit | Batch of 512, cache 1,200 MiB | −1.5% (95% −3.0 to 0.0), inside the spread between blocks | **338 / 345 → 790 / 817 tok/s (+137%)**, 10.7K prompt | 4,994 MiB against 4,756 | [`ub-server`](results/2026-12-13-ub-server/), [`ub-bench`](results/2026-12-13-ub-bench/) |
+| llama.cpp `87fc32a` → `6a72ead`, then batch 4,096 with the cache shrunk to 500 MiB | Old build, daily setting below | **+4.8%** (95% +3.4 to +6.2); same flags on the new build alone +1.9% | **740 / 709 → 972 / 1,111 tok/s** (10.7K prompt) | 4,996 MiB against 4,994 | [`b12b`](results/2026-12-26-b12b/) |
 | CPU threads 4, 6, 12 | 8 threads | All slower (45.5 / 47.1 / 46.5 against 47.7); **8 stays** | – | – | [`threads-grid`](results/2026-12-13-threads-grid/) |
-| **Daily setting:** `--n-cpu-moe 40`, cache 900 MiB, share 0.98, `-b 2048 -ub 2048`, 8 threads | – | **45.8 / 47.4 tok/s** | **790 / 817 tok/s** (10.7K prompt) | **4,994 MiB** of 5,825 usable | [`ub-server`](results/2026-12-13-ub-server/) |
+| **Daily setting:** llama.cpp `6a72ead`, `--n-cpu-moe 40`, cache 500 MiB, share 0.98, `-b 4096 -ub 4096`, 8 threads | – | **48.5 / 48.6 tok/s** | **972 / 1,111 tok/s** (10.7K prompt) | **4,996 MiB** of 5,825 usable | [`b12b`](results/2026-12-26-b12b/) |
 
 Pairs like "45.8 / 47.4" are the two blocks of the same setting. Decode is the mean of English, Vietnamese and code prompts, 256 tokens each, after the first request of each kind.
 
@@ -54,7 +55,7 @@ Pairs like "45.8 / 47.4" are the two blocks of the same setting. Decode is the m
 - One laptop, one driver, one quantization.
 - No answer-quality evaluation yet. A separate study of what the uncensored build costs is planned.
 - All speed numbers are on the original weights, while `chat.sh` defaults to an abliterated build (see below).
-- The daily setting peaks 31 MiB under the VRAM limit used here (usable VRAM minus 800 MiB). Anything that needs more VRAM, such as longer context, must take it from the cache.
+- The daily setting peaks 29 MiB under the VRAM limit used here (usable VRAM minus 800 MiB). Anything that needs more VRAM, such as longer context, must take it from the cache.
 
 ## Reproduce
 
@@ -74,7 +75,9 @@ You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. T
    LLAMA_CACHE=$PWD/models llama.cpp/build/bin/llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --no-mmproj --port 8080 -ngl 99 --n-cpu-moe 40 -c 32768 -fa on --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU
    ```
 
-3. Run the script for a row. Each writes a `results/` folder with commands, environment and raw output:
+3. For the last step, build llama.cpp `6a72ead` the same way into `llama.cpp-6a72ead/` (`scripts/chat.sh` uses it for the daily setting).
+
+4. Run the script for a row. Each writes a `results/` folder with commands, environment and raw output:
 
    | Row | Command | Then |
    |---|---|---|
@@ -83,6 +86,7 @@ You need an NVIDIA GPU with CUDA, 32 GB of RAM, about 40 GB of disk, and `jq`. T
    | Best share vs N=37 | `scripts/moe-cache-finish.sh results/my-finish` | same, on `results/my-finish-2` |
    | Batch size | `scripts/ub-test.sh results/my-ub` | summaries are written into each folder |
    | Threads | `scripts/threads-test.sh results/my-threads` | same |
+| llama.cpp upgrade | `scripts/b12b-test.sh results/my-b12` | same |
    | Lowest N that fits | `scripts/find-nsafe.sh results/my-nsafe` (set `LIMIT` to your usable VRAM minus 800 MiB) | – |
 
    `scripts/publish_gate.py` blocks a push that would leak private details. Its private terms file is not in this repository.

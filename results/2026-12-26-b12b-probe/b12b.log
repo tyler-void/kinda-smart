@@ -1,0 +1,10 @@
+2026-12-26T18:49:03+07:00 RAM available: 27 GiB | old 87fc32a | new 6a72ead | scripts 40a34cd
+0.01.479.286 W common_moe_cache_fit: the devices have no room for a MoE cache, nothing is changed
+2026-12-26T18:49:11+07:00 (c') fit: no command line, skipped; probe peak VRAM 144 MiB
+2026-12-26T18:49:50+07:00 (d') ub 4096 with cache 900 MiB: peak VRAM 5396 MiB
+2026-12-26T18:50:17+07:00 (d') ub 4096 with cache 800 MiB: peak VRAM 5296 MiB
+2026-12-26T18:50:44+07:00 (d') ub 4096 with cache 700 MiB: peak VRAM 5196 MiB
+2026-12-26T18:51:11+07:00 (d') ub 4096 with cache 600 MiB: peak VRAM 5096 MiB
+2026-12-26T18:51:38+07:00 (d') ub 4096 with cache 500 MiB: peak VRAM 4996 MiB
+2026-12-26T18:52:08+07:00 order: 40:900:0.98:-b+2048+-ub+2048:old 40:900:0.98:-b+2048+-ub+2048:new 40:500:0.98:-b+4096+-ub+4096:new 40:500:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+2048+-ub+2048:old
+2026-12-26T19:13:23+07:00 B12B DONE

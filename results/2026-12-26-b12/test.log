@@ -1,0 +1,9 @@
+2026-12-26T18:36:36+07:00 arms: 40:900:0.98:-b+2048+-ub+2048:old 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048+-lm+none:new 40:900:0:-b+2048+-ub+2048+-lm+none:new 40:900:0:-b+2048+-ub+2048+-lm+none:new 40:900:0.98:-b+2048+-ub+2048+-lm+none:new 40:900:0.98:-b+4096+-ub+4096:new 40:900:0.98:-b+2048+-ub+2048:new 40:900:0.98:-b+2048+-ub+2048:old | rest: 5s per request, 30s per arm | long prompt: results/2026-12-26-b12-long-prompt.txt (sha256 c69569e87a7e514a) | scripts: 4c3c775 | swap baseline: 0 MiB
+2026-12-26T18:36:36+07:00 arm 1-old-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T18:39:43+07:00 arm 1-old-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 23.4 GiB, peak VRAM 4994 MiB, ubatch <= 8: hits = 583949, misses = 673697 (659558 on the CPU), hit rate = 46.43%
+2026-12-26T18:40:13+07:00 arm 2-new-N40-c900-s0.98-xb2048ub2048 start
+2026-12-26T18:43:17+07:00 arm 2-new-N40-c900-s0.98-xb2048ub2048 done, in-graph lookup: no, peak PSS 22.9 GiB, peak VRAM 4738 MiB, ubatch <= 8: hits = 651517, misses = 606127 (592926 on the CPU), hit rate = 51.80%
+2026-12-26T18:43:47+07:00 arm 3-new-N40-c900-s0.98-xb4096ub4096 start
+2026-12-26T18:46:41+07:00 arm 3-new-N40-c900-s0.98-xb4096ub4096 done, in-graph lookup: no, peak PSS 23.6 GiB, peak VRAM 5396 MiB FLAG over 5025, ubatch <= 8: hits = 720254, misses = 537368 (525237 on the CPU), hit rate = 57.27%
+2026-12-26T18:47:11+07:00 arm 4-new-N40-c900-s0.98-xb2048ub2048lmnone start
+2026-12-26T18:47:51+07:00 ABORT arm 4-new-N40-c900-s0.98-xb2048ub2048lmnone: swap grew by 1250 MiB
