@@ -27,11 +27,13 @@ for N in $ORDER; do
     -ot per_layer_token_embd=CPU -d "$DEPTHS" -p 512 -n 128 -r "$REPS" --delay 30 -o jsonl)
   echo "${cmd[*]} > $RUN/bench-$B.jsonl" | tee -a "$RUN/cmd.txt"
   log "block $B start"
+  BLOCK_SWAP0=$(swap); log "block $B swap at start: $BLOCK_SWAP0 MiB"
   "${cmd[@]}" > "$RUN/bench-$B.jsonl" 2> "$RUN/bench-$B.err" & bench=$!
   scripts/sample.sh "$RUN" $bench "$B" & sampler=$!
   while kill -0 $bench 2>/dev/null; do
-    grown=$(( $(swap) - SWAP0 ))
-    if [ $grown -gt 500 ]; then log "ABORT block $B: swap grew by $grown MiB"; exit 2; fi
+    now=$(swap)
+    if [ $(( now - BLOCK_SWAP0 )) -gt 500 ]; then log "ABORT block $B: swap grew by $(( now - BLOCK_SWAP0 )) MiB since the block began ($BLOCK_SWAP0 -> $now MiB)"; exit 2; fi
+    if [ $(( now - SWAP0 )) -gt 1500 ]; then log "ABORT block $B: swap is $(( now - SWAP0 )) MiB above the test start ($SWAP0 -> $now MiB)"; exit 2; fi
     vram=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
     if [ -z "$flagged" ] && [ "$vram" -gt $LIMIT ]; then log "FLAG block $B: VRAM $vram MiB is over $LIMIT (cell $(( $(wc -l < "$RUN/bench-$B.jsonl") + 1 )) of the block)"; flagged=1; fi
     sleep 2

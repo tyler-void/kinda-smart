@@ -38,6 +38,7 @@ for arm in "${ARMS[@]}"; do
   fi
   [ -n "${EXTRA:-}" ] && cmd+=(${EXTRA//+/ })
   echo "${cmd[*]}" | tee -a "$RUN/cmd.txt"; log "arm $B start"
+  ARM_SWAP0=$(swap); log "arm $B swap at start: $ARM_SWAP0 MiB"
   "${cmd[@]}" > "$RUN/server-$B.log" 2>&1 & server=$!
   scripts/sample.sh "$RUN" $server "$B" & sampler=$!
   for _ in $(seq 180); do curl -sf -m 2 $URL/health >/dev/null && break; kill -0 $server 2>/dev/null || break; sleep 1; done
@@ -48,7 +49,9 @@ for arm in "${ARMS[@]}"; do
       curl -fsS -m 180 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- |
       jq -c --arg arm "$B" --arg kind "$kind" --argjson k "$k" '{arm:$arm,kind:$kind,k:$k,n:.timings.predicted_n,tps:.timings.predicted_per_second,prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second}' >> "$RUN/requests.jsonl" \
       || { log "ABORT arm $B: request $kind $k failed"; exit 1; }
-    grown=$(( $(swap) - SWAP0 )); [ $grown -gt 500 ] && { log "ABORT arm $B: swap grew by $grown MiB"; exit 2; }
+    now=$(swap)
+    [ $(( now - ARM_SWAP0 )) -gt 500 ] && { log "ABORT arm $B: swap grew by $(( now - ARM_SWAP0 )) MiB since the arm began ($ARM_SWAP0 -> $now MiB)"; exit 2; }
+    [ $(( now - SWAP0 )) -gt 1500 ] && { log "ABORT arm $B: swap is $(( now - SWAP0 )) MiB above the test start ($SWAP0 -> $now MiB)"; exit 2; }
     sleep "$REST"
   done < <(jq -r 'to_entries[]|.key as $l|.value|to_entries[]|[$l,.key,.value]|@tsv' "$RUN/prompts.json")
   if [ -n "$LONG" ]; then

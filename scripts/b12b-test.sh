@@ -3,7 +3,7 @@
 #   - --moe-cache-fit found no room with -ngl 99 and its default margin  -> (c') retried with -lm mmap given,
 #     no -ngl, and --fit-target 800 (FR-5's margin)
 #   - -ub 4096 peaked at 5396 MiB, over the 5025 limit             -> (d') cache shrunk in 100 MiB steps until it fits
-#   - -lm none pinned ~27.4 GiB of RAM and swap grew              -> (e) dropped
+#   - -lm none pinned ~16.6 GiB (the n-gram table stayed lazy) and swap grew 741 MiB in 40 s -> (e) dropped
 # Arms, mirrored ABBA: (a) old daily, (b) new daily, (c') fit line, (d') new -ub 4096 with the fitted cache.
 # Usage: scripts/b12b-test.sh results/<prefix>
 set -u -o pipefail

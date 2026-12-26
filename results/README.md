@@ -25,5 +25,5 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-13-ub-server` | Chat config against cache 900 + ubatch 2048, ABBA, with a 10.7K-token prompt per arm | **Yes** |
 | `2026-12-13-threads-grid` | Server decode with the cache at -t 8 / 4 / 12 / 6 | Yes: -t 8 stays (single arms, no ABBA) |
 | `2026-12-13-chat-speed` | Real chat speed on the abliterated build: 8 prompts sent directly, typed in the browser, then directly again | Notes only: not original weights (D-006) |
-| `2026-12-26-b12`, `-b12-probe` | B-12 first run: old vs new llama.cpp; stopped when `-lm none` pinned ~27.4 GiB and swap grew | No: single blocks; shows that `-ub 4096` needs a smaller cache and `-lm none` doesn't fit in RAM |
+| `2026-12-26-b12`, `-b12-probe` | B-12 first run: old vs new llama.cpp; stopped when `-lm none` (~16.6 GiB pinned) pushed swap up | No: single blocks; shows that `-ub 4096` needs a smaller cache and that `-lm none` presses RAM too hard here |
 | `2026-12-26-b12b`, `-b12b-probe` | B-12 second run: old daily, new daily, new `-ub 4096` with a 500 MiB cache, mirrored ABBA | **Yes, the upgrade result** (`summary.txt`) |
