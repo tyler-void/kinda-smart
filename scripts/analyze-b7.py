@@ -58,3 +58,26 @@ if "a" in arms:
               + f" | 10.7K read {rd:+.0f} tok/s vs (a), own spread {spread(a):.0f}"
               + f" | rule: {'PASS' if lo > 0 and ok_read else 'no change'}"
               + ("" if lo > 0 else " (interval not above 0)") + ("" if ok_read else " (read slower than its spread)"))
+
+# per drafter: where the fit landed, and what it cost (amendment 2026-12-26)
+fits = {}
+for m in re.finditer(r"FIT ([bcd]): ([^\n]*)", log): fits[m[1]] = m[2].strip()
+pick = re.search(r"PICK d: \[([^\]]*)\]", log)
+if pick: fits["d"] = pick[1]
+probes = {l.split("\t")[1]: l.rstrip("\n").split("\t") for l in open(f"{run}/fit.tsv")}
+def stage(sv):
+    ub, cache, dr, nm, place, dub = sv.split(":")
+    return "3 (draft on the CPU)" if place == "cpu" else "0 (draft ubatch 512)" if dub != "0" else f"1 (ub 4096)" if ub == "4096" else "2 (ub 2048)"
+print("\nDrafters: fit and cost")
+for a in "bcd":
+    sv = fits.get(a, "")
+    if not sv or sv.startswith("none"):
+        print(f"  ({a}) no setting fitted: dropped"); continue
+    ub, cache, dr, nm, place, dub = sv.split(":")
+    fitkey = sv if a != "d" else next((k for k in probes if k.split(":")[:3] == sv.split(":")[:3] and k.split(":")[4:] == sv.split(":")[4:]), sv)
+    info = probes.get(fitkey, ["", "", "", "?", "?"])
+    rd = ""
+    if "a" in arms and a in arms:
+        rd = f" | 10.7K read {st.mean(read(a)):.0f} vs (a) {st.mean(read('a')):.0f} tok/s ({st.mean(read(a)) - st.mean(read('a')):+.0f})"
+    print(f"  ({a}) {dr} n-max {nm}: stage {stage(sv)}, ub {ub}, cache {cache} MiB, draft ubatch {dub if dub != '0' else ub + ' (the target' + chr(39) + 's)'}, "
+          f"fit peak {info[3]} MiB | {info[4].split(' | ')[1] if ' | ' in info[4] else info[4]}{rd}")

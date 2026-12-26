@@ -3,15 +3,15 @@
 # ("B-7 rules"): fit order, DFlash2 n-max pick, arms, mirrored ABBA, decision rule.
 # Original weights (D-006), llama.cpp 6a72ead, the daily flags, chat.sh sampling with thinking on.
 #   Phase 1, fit: per drafter arm, the first setting whose peak VRAM on the 10.7K prompt is <= 5025 MiB:
-#            (1) ub 4096, cache 500 -> 0 in 100 MiB steps; (2) ub 2048, cache 900 -> 0; (3) draft on the CPU (-devd none).
+#            (0) ub 4096 with a 512 draft ubatch, cache 500 -> 0 in 100 MiB steps (amendment 2026-12-26);
+#            (1) ub 4096, cache 500 -> 0; (2) ub 2048, cache 900 -> 0; (3) the draft on the CPU (-devd none).
 #   Phase 2, DFlash2 n-max: one block each at 3, 5, 7 with the fitted setting; the highest pooled decode goes on.
 #   Phase 3, mirrored ABBA: a b c d d c b a.
 # Usage: scripts/b7-test.sh results/<run>
 #   DRY=1        print the plan and the command lines, start nothing
-#   DRAFT_UB=<n> add --spec-draft-n-ubatch <n> to every drafter setting (not in the written rules; only on Tyler's word)
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
-RUN=${1:?usage: b7-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; DRAFT_UB=${DRAFT_UB:-}
+RUN=${1:?usage: b7-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}
 BIN=llama.cpp-6a72ead/build/bin/llama-server; DRAFT=models/dflash2/Qwen4-35B-A3B-DFlash2-Q8_0.gguf
 MODEL=$(find models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/ -path '*UD-IQ4_XS/*-00001-of-00002.gguf' | head -1)
 [ -n "$MODEL" ] && [ -f "$DRAFT" ] || { echo "STOP: model or draft missing"; exit 3; }
@@ -41,9 +41,9 @@ code	3	Write a JavaScript function that debounces another function, and explain 
 EOF
 SAMPLING='temperature:1.0,top_p:0.95,top_k:20,min_p:0.0,cache_prompt:false,chat_template_kwargs:{enable_thinking:true}'
 
-# a setting: ub:cache:drafter:nmax:place   drafter none|mtp|dflash2, place gpu|cpu
+# a setting: ub:cache:drafter:nmax:place:dub   drafter none|mtp|dflash2, place gpu|cpu, dub = draft ubatch (0 = the target's)
 flags() {
-  local ub cache dr nm place; IFS=: read -r ub cache dr nm place <<< "$1"
+  local ub cache dr nm place dub; IFS=: read -r ub cache dr nm place dub <<< "$1"
   F=(-m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4 -ngl 99 -c 32768 -fa on --lazy-mode on -ot per_layer_token_embd=CPU
      --load-mode mmap --moe-cache-mib "$cache" --moe-cache-cpu-share 0.98 -b "$ub" -ub "$ub" --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0)
   case $dr in
@@ -52,7 +52,7 @@ flags() {
     dflash2) F+=(--n-cpu-moe 40 -md "$DRAFT" --spec-type draft-dflash2 --spec-draft-n-max "$nm") ;;
   esac
   [ "$dr" != none ] && [ "$place" = cpu ] && F+=(-devd none)
-  [ "$dr" != none ] && [ -n "$DRAFT_UB" ] && F+=(--spec-draft-n-ubatch "$DRAFT_UB")
+  [ "$dr" != none ] && [ "${dub:-0}" != 0 ] && F+=(--spec-draft-n-ubatch "$dub")
   return 0
 }
 SWAP0=$(swap)
@@ -93,9 +93,10 @@ probe() {  # name setting: 10.7K prompt and one short reply; sets PEAK (0 if it 
 }
 fit() {  # arm drafter nmax: prints the first setting that fits, or nothing
   local arm=$1 dr=$2 nm=$3 c s
-  for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:gpu; probe "fit-$arm-ub4096-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
-  for c in 900 800 700 600 500 400 300 200 100 0; do s=2048:$c:$dr:$nm:gpu; probe "fit-$arm-ub2048-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
-  s=4096:500:$dr:$nm:cpu; probe "fit-$arm-cpu" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }
+  for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:gpu:512; probe "fit-$arm-s0-dub512-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
+  for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:gpu:0; probe "fit-$arm-ub4096-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
+  for c in 900 800 700 600 500 400 300 200 100 0; do s=2048:$c:$dr:$nm:gpu:0; probe "fit-$arm-ub2048-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
+  s=4096:500:$dr:$nm:cpu:0; probe "fit-$arm-cpu" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }
   FIT=
 }
 block() {  # label arm setting: one measured block
@@ -118,18 +119,18 @@ block() {  # label arm setting: one measured block
 }
 
 if [ "$DRY" = 1 ]; then
-  for s in 4096:500:none:0:gpu 4096:500:mtp:2:gpu 2048:900:mtp:3:gpu 4096:500:dflash2:7:cpu; do flags "$s"; echo "[$s] $BIN ${F[*]}"; done
+  for s in 4096:500:none:0:gpu:0 4096:300:mtp:2:gpu:512 2048:900:mtp:3:gpu:0 4096:500:dflash2:7:cpu:0; do flags "$s"; echo "[$s] $BIN ${F[*]}"; done
   echo "prompts: $(wc -l < "$PROMPTS"), long prompt $(wc -c < "$LONG") bytes"; rm -rf "$RUN"; exit 0
 fi
-log "B-7 | model $(basename "$MODEL") | draft $(sha256sum < "$DRAFT" | cut -c1-16) | build $(git -C llama.cpp-6a72ead rev-parse --short HEAD) | scripts $(git rev-parse --short HEAD) | uptime $(awk '{printf "%d", $1/60}' /proc/uptime) min | RAM available $(awk '/^MemAvailable/{printf "%d", $2/1024}' /proc/meminfo) MiB | swap $SWAP0 MiB | DRAFT_UB ${DRAFT_UB:-unset}"
-A=4096:500:none:0:gpu
+log "B-7 | model $(basename "$MODEL") | draft $(sha256sum < "$DRAFT" | cut -c1-16) | build $(git -C llama.cpp-6a72ead rev-parse --short HEAD) | scripts $(git rev-parse --short HEAD) | uptime $(awk '{printf "%d", $1/60}' /proc/uptime) min | RAM available $(awk '/^MemAvailable/{printf "%d", $2/1024}' /proc/meminfo) MiB | swap $SWAP0 MiB"
+A=4096:500:none:0:gpu:0
 fit b mtp 2; B=$FIT; log "FIT b: ${B:-none, arm dropped}"
 fit c mtp 3; C=$FIT; log "FIT c: ${C:-none, arm dropped}"
 fit d dflash2 7; D=$FIT; log "FIT d: ${D:-none, arm dropped}"
 if [ -n "$D" ]; then
   best=; bt=0
   for nm in 3 5 7; do
-    s=$(echo "$D" | awk -F: -v nm=$nm '{print $1":"$2":"$3":"nm":"$5}'); block "nmax-$nm" "d-nmax$nm" "$s"
+    s=$(echo "$D" | awk -F: -v nm=$nm '{print $1":"$2":"$3":"nm":"$5":"$6}'); block "nmax-$nm" "d-nmax$nm" "$s"
     t=$(jq -s --arg b "nmax-$nm" '[.[]|select(.block==$b and .k>0).tps]|add/length' "$RUN/requests.jsonl")
     log "n-max $nm: pooled decode $(printf %.2f "$t") tok/s"
     if awk -v t="$t" -v b="$bt" 'BEGIN{exit !(t>b)}'; then best=$s; bt=$t; fi
