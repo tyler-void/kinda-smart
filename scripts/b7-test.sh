@@ -4,7 +4,7 @@
 # Original weights (D-006), llama.cpp 6a72ead, the daily flags, chat.sh sampling with thinking on.
 #   Phase 1, fit: per drafter arm, the first setting whose peak VRAM on the 10.7K prompt is <= 5025 MiB:
 #            (0) ub 4096 with a 512 draft ubatch, cache 500 -> 0 in 100 MiB steps (amendment 2026-12-26);
-#            (1) ub 4096, cache 500 -> 0; (2) ub 2048, cache 900 -> 0; (3) the draft on the CPU (-devd none).
+#            (1) ub 4096, cache 500 -> 0; (2) ub 2048, cache 900 -> 0; (3) the draft on the CPU (-devd none), cache 500 -> 0.
 #   Phase 2, DFlash2 n-max: one block each at 3, 5, 7 with the fitted setting; the highest pooled decode goes on.
 #   Phase 3, mirrored ABBA: a b c d d c b a.
 # Usage: scripts/b7-test.sh results/<run>
@@ -96,7 +96,7 @@ fit() {  # arm drafter nmax: prints the first setting that fits, or nothing
   for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:gpu:512; probe "fit-$arm-s0-dub512-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
   for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:gpu:0; probe "fit-$arm-ub4096-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
   for c in 900 800 700 600 500 400 300 200 100 0; do s=2048:$c:$dr:$nm:gpu:0; probe "fit-$arm-ub2048-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
-  s=4096:500:$dr:$nm:cpu:0; probe "fit-$arm-cpu" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }
+  for c in 500 400 300 200 100 0; do s=4096:$c:$dr:$nm:cpu:0; probe "fit-$arm-cpu-c$c" "$s"; [ $LOADED = 1 ] && [ "$PEAK" -le $LIMIT ] && { FIT=$s; return; }; done
   FIT=
 }
 block() {  # label arm setting: one measured block
