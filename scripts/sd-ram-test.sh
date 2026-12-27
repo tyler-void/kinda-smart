@@ -117,7 +117,8 @@ stop() {  # name: stops the server (and Strata's engine), prints peak VRAM and m
   read -r SPIKE STEADY < <(awk -v k="${LOADIDX:-999999999}" 'NR<=k{if($1>a)a=$1} NR>k{if($1>b)b=$1} END{print a+0, b+0}' "$RUN/vram-$n.log")
   MEMSUM=$(awk -F, 'NR>1{i+=$2; o+=$3; if(NR==2||$5<f)f=$5; e=$6} NR==2{s=$6} END{printf "swap %d -> %d MiB (%+d), swap-in %d MiB, swap-out %d MiB, MemFree min %d MiB", s, e, e-s, i, o, f}' "$RUN/mem-$n.csv")
 }
-trap '[ -n "${SRV:-}" ] && kill -INT $SRV 2>/dev/null; [ -n "${ENG:-}" ] && kill -INT $ENG 2>/dev/null; kill ${VS:-} 2>/dev/null; wait 2>/dev/null' EXIT
+# the apps sampler loops until killed: the trap stops it too, or the final wait never returns (2026-12-27, first S-D 3 run)
+trap '[ -n "${SRV:-}" ] && kill -INT $SRV 2>/dev/null; [ -n "${ENG:-}" ] && kill -INT $ENG 2>/dev/null; kill ${VS:-} ${APS:-} 2>/dev/null; wait 2>/dev/null' EXIT
 # guard on harm, not growth (B-7 amendment 2026-12-27): swap-in > 50 MiB/s for 10 s, MemAvailable < 4 GiB, swap > 4 GiB
 monitor() {
   local n=$1 pid=$2 pi0 po0 pi po av fr sw in out hi=0 why t=0
