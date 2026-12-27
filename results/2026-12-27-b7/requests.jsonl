@@ -1,0 +1,12 @@
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"en","k":0,"n":384,"tps":47.691079352477175,"prompt_n":30,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"en","k":1,"n":384,"tps":49.86935660847751,"prompt_n":35,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"en","k":2,"n":384,"tps":47.096095340204116,"prompt_n":38,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"en","k":3,"n":384,"tps":50.84799317707555,"prompt_n":35,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"vi","k":0,"n":384,"tps":48.86357112328802,"prompt_n":32,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"vi","k":1,"n":384,"tps":49.678600210102864,"prompt_n":35,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"vi","k":2,"n":384,"tps":47.86414680471203,"prompt_n":36,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"vi","k":3,"n":384,"tps":49.868480021749434,"prompt_n":38,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"code","k":0,"n":384,"tps":45.06391840301003,"prompt_n":39,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"code","k":1,"n":384,"tps":47.56900642007705,"prompt_n":35,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"code","k":2,"n":384,"tps":48.21728850392832,"prompt_n":36,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
+{"block":"1-a","arm":"a","setting":"4096:500:none:0:gpu:0","kind":"code","k":3,"n":384,"tps":47.68800341660265,"prompt_n":36,"draft_n":0,"draft_n_accepted":0,"finish":"length"}
