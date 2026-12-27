@@ -1,0 +1,3 @@
+harness   task           check   wall s  reqs 1st prompt max prompt  computed generated decode t/s compact overflow  net
+opencode  P0-pilot       FAIL        31     2       4473       4705      4614       123       40.4       0        0    0
+claude    P0-pilot       ok          42     2      19549      19790     19690       155       42.1       0        0    0

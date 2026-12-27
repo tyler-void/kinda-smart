@@ -1,0 +1,2 @@
+2026-12-27T17:28:54+07:00 start opencode P0-pilot | clone 70e571c | server log offset 27381 | start_ms=1798367334282
+2026-12-27T17:29:25+07:00 end opencode P0-pilot | harness exit 0 | wall 30 s | check: answer does not say 239 | non-local connections: 0 | end_ms=1798367364974
