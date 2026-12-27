@@ -1,0 +1,4 @@
+{"block":"1-S0","arm":"S0","prompt":"10K","prompt_n":10701,"prompt_tps":1346.7,"n":64,"draft_n":6,"draft_n_accepted":1}
+{"block":"1-S0","arm":"S0","prompt":"28K","prompt_n":27954,"prompt_tps":1371.6,"n":64,"draft_n":0,"draft_n_accepted":0}
+{"block":"2-L","arm":"L","prompt":"10K","prompt_n":10701,"prompt_tps":958.2458754504229,"n":64,"draft_n":0,"draft_n_accepted":0}
+{"block":"2-L","arm":"L","prompt":"28K","prompt_n":27954,"prompt_tps":997.9384364017553,"n":64,"draft_n":0,"draft_n_accepted":0}

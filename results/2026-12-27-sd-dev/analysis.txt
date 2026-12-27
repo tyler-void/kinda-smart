@@ -1,0 +1,33 @@
+Dev-mode test | gate before S0: gate passed before 1-S0: MemAvailable 26621 MiB >= 24576
+  gate before 1-S0: free -m: total 31860 used 5182 free 20874 shared 497 buff/cache 7980 available 26678 | swap used 826 of 15929 | vscode 16 procs, RSS 2389 MiB, PSS 1351 MiB | browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB
+  gate before 1-S0: VRAM in use 29 MiB (cap 60), contexts besides the compositor: ;
+
+block   decode 10.7K read  28K read MemAvail min  swap-in tot/peak          swap  test med (n)  lint med (n)
+1-S0     55.61       1347      1372         7578            395/84     826->1799  25707 ms (7)     17 ms (8)
+2-L      45.41        958       998        23358            165/70    1798->1970  23761 ms (6)     21 ms (7)
+
+dev loop: 35 steps, 0 with a non-zero exit
+
+Winner rule (ops notes, written before the run)
+  PASS  guard never tripped
+  PASS  MemAvailable >= 4,096 MiB
+  FAIL  swap-in <= 512 MiB total, no second > 50 MiB/s
+  PASS  dev loop test median within 10% of L's
+  PASS  dev loop lint median within 10% of L's
+  PASS  decode higher than L's
+  Winner: L (one block each: fit and harm, not a precise speed figure)
+block       en     vi   code    all  accept  10.7K read  28K read  peak VRAM
+1-S0      55.3   56.4   55.2   55.6   68.9%     1347 t/s   1372 t/s    4987 MiB (spike 4219, steady 4987)
+2-L       46.1   45.8   44.3   45.4      -      958 t/s    998 t/s    5009 MiB (spike 4809, steady 5009)
+first requests (k=0, left out): 1-S0/en 55.1  1-S0/vi 54.5  1-S0/code 54.2  2-L/en 40.3  2-L/vi 46.1  2-L/code 41.6
+
+Pooled decode, 10.7K and 28K read by block
+  S0  pooled decode by block: 55.61; 10.7K read: 1347; 28K read: 1372
+  L   pooled decode by block: 45.41; 10.7K read: 958; 28K read: 998
+
+Every arm against L (llama.cpp daily config, no drafter), B-7's rule
+  S0  vs L   decode +22.5% (95% +19.5 to +25.5%), by kind: en +20.0%  vi +23.0%  code +24.5% | 10.7K read +388 tok/s (own spread 0), 28K read +374 | rule: PASS
+
+Draft acceptance (measured requests; long prompts: their 64-token replies)
+  S0  en  30.0% of 20  vi   0.0% of 1  code  78.8% of 85  |  10K  16.7% of 6  28K no drafts
+

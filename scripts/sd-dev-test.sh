@@ -93,7 +93,7 @@ gpu_gate() {  # name: before Strata starts (spec §39; Tyler 2026-12-27): each c
 apps_sampler() {  # name: the apps' RSS/PSS every 2 s while a block runs
   echo "t,browsers_procs,browsers_rss_mib,browsers_pss_mib,telegram_procs,telegram_rss_mib,telegram_pss_mib,vscode_procs,vscode_rss_mib,vscode_pss_mib" > "$RUN/apps-$1.csv"
   local t=0; while :; do
-    echo "$(scripts/apps-mem.sh) | $(scripts/vscode-mem.sh)" | awk -v t=$t '{gsub(/[|,]/," "); print t","$2","$5","$8","$11","$14","$17","$19","$22","$25}' >> "$RUN/apps-$1.csv"; sleep 2; t=$((t+2))
+    echo "$(scripts/apps-mem.sh) | $(scripts/vscode-mem.sh)" | awk -v t=$t '{gsub(/[|,]/," "); print t","$2","$5","$8","$11","$14","$17","$20","$23","$26}' >> "$RUN/apps-$1.csv"; sleep 2; t=$((t+2))
   done
 }
 proc_note() {  # name arm: the process name, once for L and once for the first S arm that loads

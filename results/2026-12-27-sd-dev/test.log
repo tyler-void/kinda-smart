@@ -1,0 +1,24 @@
+2026-12-27T16:40:18+07:00 Dev-mode test | weights Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | llama.cpp 6a72ead | strata 0.2.44 (build 0.1.96; python 3.12.15 at <project>/models/strata/control-0.1.96/python/bin/python3) | scripts 082d853 | swap 826 MiB | dev project keyline 8cfccfb
+2026-12-27T16:40:18+07:00 dev loop started (pid 1026637) on keyline: unit tests then ruff, repeatedly; start_ms=1798364418822
+2026-12-27T16:40:49+07:00 gate before 1-S0: free -m: total 31860 used 5182 free 20874 shared 497 buff/cache 7980 available 26678 | swap used 826 of 15929 | vscode 16 procs, RSS 2389 MiB, PSS 1351 MiB | browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB
+2026-12-27T16:40:49+07:00 §39 gate before 1-S0: VRAM in use 29 MiB (cap 60), contexts besides the compositor: ;
+2026-12-27T16:40:49+07:00 gate passed before 1-S0: MemAvailable 26621 MiB >= 24576
+2026-12-27T16:40:49+07:00 block 1-S0 GPU contexts at the start:  VRAM in use 29 MiB
+2026-12-27T16:40:50+07:00 block 1-S0 (S0, reserve 1512) start | swap 826 MiB | MemAvailable 26638 MiB | browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB | vscode 16 procs, RSS 2389 MiB, PSS 1351 MiB
+2026-12-27T16:40:50+07:00 block 1-S0 window start_ms=1798364450475
+2026-12-27T16:41:05+07:00 process (S0, 1-S0): pid 1032692 comm=strata-host exe=<project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata | control (strata serve): pid 1030860 comm=python3
+2026-12-27T16:44:06+07:00 block 1-S0 GPU contexts at the end: 
+2026-12-27T16:44:06+07:00 block 1-S0 window end_ms=1798364646162
+2026-12-27T16:44:06+07:00 block 1-S0 apps at the end: browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB | vscode 16 procs, RSS 1367 MiB, PSS 457 MiB | MemAvailable min 7578 MiB
+2026-12-27T16:44:06+07:00 block 1-S0 done, peak VRAM 4987 MiB, loading spike 4219, steady 4987 | page cache MiB (shard 1, shard 2) 0 0 -> 0 0 | swap 826 -> 1799 MiB (+973), swap-in 395 MiB, swap-out 1915 MiB, MemFree min 198 MiB
+2026-12-27T16:44:21+07:00 block 2-L GPU contexts at the start:  VRAM in use 29 MiB
+2026-12-27T16:44:22+07:00 block 2-L (L) start | swap 1798 MiB | MemAvailable 27554 MiB | browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB | vscode 16 procs, RSS 1369 MiB, PSS 458 MiB
+2026-12-27T16:44:22+07:00 block 2-L window start_ms=1798364662595
+2026-12-27T16:44:31+07:00 process (L, 2-L): pid 1155610 comm=llama-server exe=<project>/llama.cpp-6a72ead/build/bin/llama-server
+2026-12-27T16:47:03+07:00 block 2-L GPU contexts at the end: 
+2026-12-27T16:47:03+07:00 block 2-L window end_ms=1798364823989
+2026-12-27T16:47:04+07:00 block 2-L apps at the end: browsers 0 procs, RSS 0 MiB, PSS 0 MiB | telegram 0 procs, RSS 0 MiB, PSS 0 MiB | vscode 16 procs, RSS 709 MiB, PSS 353 MiB | MemAvailable min 23358 MiB
+2026-12-27T16:47:04+07:00 block 2-L done, peak VRAM 5009 MiB, loading spike 4809, steady 5009 | page cache MiB (shard 1, shard 2) 0 0 -> 19555 1390 | swap 1798 -> 1970 MiB (+172), swap-in 165 MiB, swap-out 360 MiB, MemFree min 3187 MiB
+2026-12-27T16:47:25+07:00 dev loop stopped: end_ms=1798364845762 | git status after (2026-12-27T16:47:25+07:00): 0 lines
+git status before (2026-12-27T16:40:18+07:00): 0 lines
+2026-12-27T16:47:25+07:00 DEV TEST DONE

@@ -22,7 +22,7 @@ lread = lambda b, p: next((x["prompt_tps"] for x in longs if x["block"] == b and
 
 print("Fit (VRAM over the 10.7K and 28K prompts and a short reply; B-10: whole peak <= 5025 MiB; "
       "B-10b: steady peak after loaded <= 5025 and loading spike <= 5725 MiB)")
-for line in open(f"{run}/fit.tsv"):
+for line in (open(f"{run}/fit.tsv") if os.path.exists(f"{run}/fit.tsv") else []):   # a run with no fit phase has none
     f = line.rstrip("\n").split("\t")
     if len(f) == 5:   # B-10: name arm reserve ok peak
         n, arm, r, ok, peak = f
