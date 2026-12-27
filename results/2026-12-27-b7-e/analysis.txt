@@ -1,0 +1,70 @@
+Fit probes (peak VRAM on the 10.7K prompt, limit 5025 MiB)
+  (from results/2026-12-27-b7)
+  fit-b-s0-dub512-c500         5526 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-b-s0-dub512-c400         5428 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-b-s0-dub512-c300         5330 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-b-s0-dub512-c200         5234 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-b-s0-dub512-c100         5134 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-b-s0-dub512-c0           4768 MiB  sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c500         5532 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c400         5434 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c300         5336 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c200         5240 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c100         5142 MiB  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 261.01 MiB,CUDA_Host 28.56 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-c-s0-dub512-c0           4774 MiB  sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 
+  fit-d-s0-dub512-c500     crashed 5820  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB | allocating 160.00 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-s0-dub512-c400     crashed 5726  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB | allocating 160.00 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-s0-dub512-c300     crashed 5788  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB | allocating 1349.13 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-s0-dub512-c200     crashed 5688  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB | allocating 1349.13 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-s0-dub512-c100     crashed 5588  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB,CUDA0 497.68 MiB,CUDA_Host 12.65 MiB | allocating 1349.13 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-s0-dub512-c0           5398 MiB  sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1349.13 MiB,CUDA_Host 257.52 MiB | 
+  fit-d-ub4096-c500        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub4096-c400        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub4096-c300        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub4096-c200        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub4096-c100        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub4096-c0          did not load  sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4072.36 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c900        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c800        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c700        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c600        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c500        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c400        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c300        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c200        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c100        did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB | allocating 2028.26 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-ub2048-c0          crashed 5820  sharing: no line | compute buffers: CUDA0 474.31 MiB,CUDA_Host 128.98 MiB,CUDA0 2028.26 MiB,CUDA_Host 128.98 MiB,CUDA0 2028.26 MiB,CUDA_Host 128.98 MiB,CUDA0 2028.26 MiB,CUDA_Host 128.98 MiB | allocating 80.00 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c500           did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c400           did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c300           did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c200           did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c100           did not load  sharing: not shared (MoE cache borrows) | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  fit-d-cpu-c0             did not load  sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB | allocating 4021.09 MiB on device 0: cudaMalloc failed: out of memory
+  FIT b: 4096:0:mtp:2:gpu:512
+  FIT c: 4096:0:mtp:3:gpu:512
+  FIT d: none, arm dropped
+
+block      setting                      en     vi   code    all  accept   10.7K read  peak VRAM  hit rate
+1-e        4096:0:none:0:gpu:0        37.8   37.7   37.6   37.7      -       887 t/s    4474 MiB        -
+2-b        4096:0:mtp:2:gpu:512       36.7   32.3   41.3   36.7   50.4%       827 t/s    4766 MiB        -
+3-b        4096:0:mtp:2:gpu:512       37.0   32.2   41.2   36.8   50.4%       907 t/s    4766 MiB        -
+4-e        4096:0:none:0:gpu:0        38.1   38.0   37.9   38.0      -      1030 t/s    4474 MiB        -
+first requests (k=0, left out): 1-e/en 38.0  1-e/vi 37.8  1-e/code 37.7  2-b/en 36.7  2-b/vi 40.0  2-b/code 37.8  3-b/en 36.8  3-b/vi 40.3  3-b/code 37.9  4-e/en 33.8  4-e/vi 37.9  4-e/code 37.9
+
+Arms against (e), mirrored ABBA
+  (e) pooled decode by block: 37.73, 37.99  (spread 0.26 tok/s); 10.7K read by block: 887, 1030 (spread 143 tok/s)
+  (b) pooled decode by block: 36.75, 36.81  (spread 0.06 tok/s); 10.7K read by block: 827, 907 (spread 80 tok/s)
+  (b) decode  -2.8% (95% -12.6 to +6.9%), by kind: en -2.9%  vi -14.8%  code +9.1% | 10.7K read -92 tok/s vs (e), own spread 80 | rule: no change (interval not above 0) (read slower than its spread)
+
+Drafters: fit and cost
+  (b) mtp n-max 2: stage 0 (draft ubatch 512), ub 4096, cache 0 MiB, draft ubatch 512, fit peak 4768 MiB | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB | 10.7K read 867 vs (e) 959 tok/s (-92)
+  (c) mtp n-max 3: stage 0 (draft ubatch 512), ub 4096, cache 0 MiB, draft ubatch 512, fit peak 4774 MiB | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB
+  (d) no setting fitted: dropped
+
+Swap per block: start -> end (growth), swap-in, swap-out, lowest MemFree (MiB)
+  warm-up      747 ->   747 (   +0)  in     0  out     0  MemFree min 1935
+  1-e          747 ->   757 (  +10)  in     0  out     3  MemFree min 641
+  2-b          755 ->   792 (  +37)  in     1  out    36  MemFree min 597
+  3-b          791 ->   803 (  +12)  in     0  out     7  MemFree min 663
+  4-e          802 ->   769 (  -33)  in    32  out     0  MemFree min 981
+Hypothesis (one warm-up batch, then it levels off): holds in this run: no measured block grew swap by more than 500 MiB (largest +37)

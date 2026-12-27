@@ -1,0 +1,13 @@
+2026-12-27T11:37:58+07:00 B-7 | model Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | draft c99a4a280e4a4ef4 | build 6a72ead | scripts 6314bda | uptime 77 min | RAM available 28051 MiB | swap 747 MiB
+2026-12-27T11:37:58+07:00 fits from results/2026-12-27-b7: b [4096:0:mtp:2:gpu:512] c [4096:0:mtp:3:gpu:512] d [dropped]; fit and n-max phases skipped
+2026-12-27T11:37:58+07:00 warm-up start [4096:500:none:0:gpu:0] | swap 747 MiB
+2026-12-27T11:38:15+07:00 warm-up done (not measured), peak VRAM 5008 MiB | swap 747 -> 747 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1935 MiB
+2026-12-27T11:38:30+07:00 block 1-e (e) start [4096:0:none:0:gpu:0] | swap at start 747 MiB
+2026-12-27T11:40:54+07:00 block 1-e done, peak VRAM 4474 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB |  | swap 747 -> 757 MiB (+10), swap-in 0 MiB, swap-out 3 MiB, MemFree min 641 MiB
+2026-12-27T11:41:09+07:00 block 2-b (b) start [4096:0:mtp:2:gpu:512] | swap at start 755 MiB
+2026-12-27T11:43:38+07:00 block 2-b done, peak VRAM 4766 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 755 -> 792 MiB (+37), swap-in 1 MiB, swap-out 36 MiB, MemFree min 597 MiB
+2026-12-27T11:43:53+07:00 block 3-b (b) start [4096:0:mtp:2:gpu:512] | swap at start 791 MiB
+2026-12-27T11:46:21+07:00 block 3-b done, peak VRAM 4766 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 791 -> 803 MiB (+12), swap-in 0 MiB, swap-out 7 MiB, MemFree min 663 MiB
+2026-12-27T11:46:36+07:00 block 4-e (e) start [4096:0:none:0:gpu:0] | swap at start 802 MiB
+2026-12-27T11:49:00+07:00 block 4-e done, peak VRAM 4474 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB |  | swap 802 -> 769 MiB (-33), swap-in 32 MiB, swap-out 0 MiB, MemFree min 981 MiB
+2026-12-27T11:49:15+07:00 B7 DONE
