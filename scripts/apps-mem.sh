@@ -8,7 +8,7 @@ for g in browsers telegram; do
   esac
   n=0; rss=0; pss=0
   for d in /proc/[0-9]*; do
-    c=$(tr 'A-Z' 'a-z' < "$d/comm" 2>/dev/null) || continue
+    { c=$(tr 'A-Z' 'a-z' < "$d/comm"); } 2>/dev/null || continue   # a process can end between the listing and the read
     [[ $c =~ $re ]] || continue
     read -r r p < <(awk '/^Rss:/{r=$2} /^Pss:/{p=$2} END{print r+0, p+0}' "$d/smaps_rollup" 2>/dev/null) || continue
     n=$((n+1)); rss=$((rss+r)); pss=$((pss+p))
