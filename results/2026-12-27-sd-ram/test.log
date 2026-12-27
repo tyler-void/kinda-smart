@@ -1,0 +1,6 @@
+2026-12-27T16:09:37+07:00 S-D 3 | weights Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | llama.cpp 6a72ead | strata 0.2.44 (build 0.1.96; python 3.12.15 at <project>/models/strata/control-0.1.96/python/bin/python3) | scripts b4dfeaa | swap 830 MiB
+2026-12-27T16:09:38+07:00 block 1-S0 GPU contexts at the start: 854597 C+G chromium 14; VRAM in use 51 MiB
+2026-12-27T16:09:39+07:00 block 1-S0 (S0, reserve 1512) start | swap 830 MiB | MemAvailable 21619 MiB | browsers 50 procs, RSS 11283 MiB, PSS 5800 MiB | telegram 1 procs, RSS 479 MiB, PSS 389 MiB
+2026-12-27T16:09:39+07:00 §39 gate before 1-S0: VRAM in use 51 MiB (cap 60), contexts besides the compositor: 854597 C+G chromium 14;
+2026-12-27T16:09:56+07:00 process (S0, 1-S0): pid 878289 comm=strata-host exe=<project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata | control (strata serve): pid 876441 comm=python3
+2026-12-27T16:10:03+07:00 ABORT block 1-S0: 1-S0: MemAvailable 3575 MiB, below 4 GiB

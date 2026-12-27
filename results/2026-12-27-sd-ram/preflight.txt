@@ -1,0 +1,11 @@
+preflight 2026-12-27T16:08:35+07:00 | uptime 347 min | scripts b4dfeaa
+PASS  no llama-server or llama-bench running
+PASS  GPU with apps open: every context besides the compositor <= 64 MiB and VRAM in use 51 MiB <= 60 (contexts: 854597 C+G chromium 14;)
+INFO  VRAM in use 51 MiB (idle: <= 45; B-12 started at 29) (over the measured-run limit; recorded only)
+INFO  apps open (recorded, not a gate): chromium x37, librewolf x1, Telegram x1, 
+INFO  apps memory: browsers 50 procs, RSS 11244 MiB, PSS 5751 MiB | telegram 1 procs, RSS 481 MiB, PSS 390 MiB
+INFO  MemAvailable 21621 MiB | swap used 830 MiB | swap total 15929 MiB
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: 0 of 19565 MiB in page cache (0%)
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf: 0 of 10986 MiB in page cache (0%)
+INFO  swap not growing over 60 s: 830 830 830 830 830 830 830 830 830 830 830 830 830 MiB (max growth 0 MiB, allowed 4)
+preflight PASSED
