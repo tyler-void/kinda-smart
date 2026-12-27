@@ -11,16 +11,21 @@ run = sys.argv[1]
 rows = [json.loads(l) for l in open(f"{run}/requests.jsonl")]
 longs = {r["block"]: r for r in map(json.loads, open(f"{run}/long.jsonl"))}
 log = open(f"{run}/test.log").read()
+import os
+src = re.search(r"fits from (\S+): b \[([^\]]*)\] c \[([^\]]*)\] d \[([^\]]*)\]", log)  # ABBA-only run
+fitdir = src[1] if src else run
+fitlog = open(f"{fitdir}/test.log").read()
 T975 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23}
 kinds = list(dict.fromkeys(r["kind"] for r in rows))
 blocks = list(dict.fromkeys(r["block"] for r in rows))
 meas = lambda b: [r for r in rows if r["block"] == b and r["k"] > 0]
 
 print("Fit probes (peak VRAM on the 10.7K prompt, limit 5025 MiB)")
-for line in open(f"{run}/fit.tsv"):
+if src: print(f"  (from {fitdir})")
+for line in open(f"{fitdir}/fit.tsv"):
     n, s, loaded, peak, info = line.rstrip("\n").split("\t")
     print(f"  {n:24s} {'did not load' if loaded == '0' else 'crashed ' + peak if loaded == '2' else peak + ' MiB':>12s}  {info}")
-for m in re.finditer(r"(FIT [bcd]: .*|PICK d: .*|n-max \d: .*)$", log, re.M):
+for m in re.finditer(r"(FIT [bcd]: .*|PICK d: .*|n-max \d: .*)$", fitlog, re.M):
     print("  " + m[1])
 
 print(f"\n{'block':10s} {'setting':24s}" + "".join(f"{k:>7s}" for k in kinds) + "    all  accept   10.7K read  peak VRAM  hit rate")
@@ -61,10 +66,11 @@ if "a" in arms:
 
 # per drafter: where the fit landed, and what it cost (amendment 2026-12-26)
 fits = {}
-for m in re.finditer(r"FIT ([bcd]): ([^\n]*)", log): fits[m[1]] = m[2].strip()
+for m in re.finditer(r"FIT ([bcd]): ([^\n]*)", fitlog): fits[m[1]] = m[2].strip()
+if src: fits = {a: v for a, v in zip("bcd", src.groups()[1:]) if v}
 pick = re.search(r"PICK d: \[([^\]]*)\]", log)
 if pick: fits["d"] = pick[1]
-probes = {l.split("\t")[1]: l.rstrip("\n").split("\t") for l in open(f"{run}/fit.tsv")}
+probes = {l.split("\t")[1]: l.rstrip("\n").split("\t") for l in open(f"{fitdir}/fit.tsv")}
 def stage(sv):
     ub, cache, dr, nm, place, dub = sv.split(":")
     return "3 (draft on the CPU)" if place == "cpu" else "0 (draft ubatch 512)" if dub != "0" else f"1 (ub 4096)" if ub == "4096" else "2 (ub 2048)"
@@ -81,3 +87,23 @@ for a in "bcd":
         rd = f" | 10.7K read {st.mean(read(a)):.0f} vs (a) {st.mean(read('a')):.0f} tok/s ({st.mean(read(a)) - st.mean(read('a')):+.0f})"
     print(f"  ({a}) {dr} n-max {nm}: stage {stage(sv)}, ub {ub}, cache {cache} MiB, draft ubatch {dub if dub != '0' else ub + ' (the target' + chr(39) + 's)'}, "
           f"fit peak {info[3]} MiB | {info[4].split(' | ')[1] if ' | ' in info[4] else info[4]}{rd}")
+
+# swap per block and the warm-up hypothesis (amendment 2026-12-27): wrong if a measured block after the warm-up grows swap > 500 MiB
+pat = r"swap (\d+) -> (\d+) MiB \(([+-]\d+)\), swap-in (\d+) MiB, swap-out (\d+) MiB, MemFree min (\d+) MiB"
+warm = re.search(r"warm-up done \(not measured\), peak VRAM (\d+) MiB \| " + pat, log)
+rows_s = [(m[1], m.groups()[1:]) for m in re.finditer(r"block (\S+) done, [^\n]*\| " + pat, log)]
+if warm or rows_s:
+    print("\nSwap per block: start -> end (growth), swap-in, swap-out, lowest MemFree (MiB)")
+    if warm:
+        print(f"  {'warm-up':10s} {warm[2]:>5s} -> {warm[3]:>5s} ({warm[4]:>5s})  in {warm[5]:>5s}  out {warm[6]:>5s}  MemFree min {warm[7]}")
+    for b, g in rows_s:
+        print(f"  {b:10s} {g[0]:>5s} -> {g[1]:>5s} ({g[2]:>5s})  in {g[3]:>5s}  out {g[4]:>5s}  MemFree min {g[5]}")
+    big = [b for b, g in rows_s if int(g[2]) > 500]
+    harm = re.search(r"ABORT [^\n]*", log)
+    if not rows_s:
+        print("Hypothesis: not tested (no measured block finished)")
+    else:
+        print("Hypothesis (one warm-up batch, then it levels off): " + (f"WRONG: swap grew > 500 MiB in {', '.join(big)}" if big
+              else f"holds in this run: no measured block grew swap by more than 500 MiB (largest {max(int(g[2]) for _, g in rows_s):+d})"))
+    if harm:
+        print("Stopped: " + harm[0])

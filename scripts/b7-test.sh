@@ -9,9 +9,11 @@
 #   Phase 3, mirrored ABBA: a b c d d c b a.
 # Usage: scripts/b7-test.sh results/<run>
 #   DRY=1        print the plan and the command lines, start nothing
+#   FIT_FROM=results/<run>  ABBA only (amendment 2026-12-27): take the fitted settings from that run's test.log, skip the
+#                fit and n-max phases; one unmeasured warm-up first. Guard on harm, not growth (see monitor()).
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
-RUN=${1:?usage: b7-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}
+RUN=${1:?usage: b7-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; FIT_FROM=${FIT_FROM:-}
 BIN=llama.cpp-6a72ead/build/bin/llama-server; DRAFT=models/dflash2/Qwen4-35B-A3B-DFlash2-Q8_0.gguf
 MODEL=$(find models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/ -path '*UD-IQ4_XS/*-00001-of-00002.gguf' | head -1)
 [ -n "$MODEL" ] && [ -f "$DRAFT" ] || { echo "STOP: model or draft missing"; exit 3; }
@@ -59,23 +61,48 @@ flags() {
 SWAP0=$(swap)
 start() {  # name setting: starts the server and the samplers; returns 1 if it did not come up
   local n=$1; flags "$2"; echo "$n	${F[*]}" >> "$RUN/cmd.txt"
-  # no core dump and no gdb backtrace if it crashes: dumping a ~20 GiB process pushed 1.4 GiB into zram swap (2026-12-27)
+  # no core dump and no gdb backtrace if it crashes (record 01MATS3PTN53W4M4QMRZBRZ70Y)
   ( ulimit -c 0; GGML_NO_BACKTRACE=1 exec "$BIN" "${F[@]}" ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
   scripts/sample.sh "$RUN" $SRV "$n" & SMP=$!
+  monitor "$n" $SRV & MON=$!
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 200 > "$RUN/vram-$n.log" & VS=$!
   for _ in $(seq 240); do curl -sf -m 2 $URL/health >/dev/null && return 0; kill -0 $SRV 2>/dev/null || break; sleep 1; done
   return 1
 }
 stop() {  # name: stops the server, prints peak VRAM (200 ms) and the drafter lines of its log
-  local n=$1; kill -INT $SRV 2>/dev/null; wait $SRV 2>/dev/null; kill $VS 2>/dev/null; wait $VS 2>/dev/null; wait $SMP 2>/dev/null; SRV=
+  local n=$1; kill -INT $SRV 2>/dev/null; wait $SRV 2>/dev/null; kill $VS 2>/dev/null; wait $VS 2>/dev/null; wait $SMP 2>/dev/null; wait $MON 2>/dev/null; SRV=
+  MEMSUM=$(awk -F, 'NR>1{i+=$2; o+=$3; if(NR==2||$5<f)f=$5; e=$6} NR==2{s=$6} END{printf "swap %d -> %d MiB (%+d), swap-in %d MiB, swap-out %d MiB, MemFree min %d MiB", s, e, e-s, i, o, f}' "$RUN/mem-$n.csv")
   PEAK=$(sort -n "$RUN/vram-$n.log" | tail -1); PEAK=${PEAK:-0}
   INFO="sharing: $(grep -q 'not sharing them' "$RUN/server-$n.log" && echo 'not shared (MoE cache borrows)' || echo 'no line') | compute buffers: $(grep -oE '(CUDA0|CPU|CUDA_Host) compute buffer size = +[0-9.]+ MiB' "$RUN/server-$n.log" | sed -E 's/ compute buffer size = +/ /' | tr '\n' ',' | sed 's/,$//') | $(grep -oE 'allocating [0-9.]+ MiB on device 0: cudaMalloc failed: out of memory' "$RUN/server-$n.log" | head -1)"
 }
 trap '[ -n "${SRV:-}" ] && kill -INT $SRV 2>/dev/null; kill ${VS:-} 2>/dev/null; wait 2>/dev/null' EXIT
-guard() {  # per block (500 MiB) and per test (1500 MiB)
-  local now; now=$(swap)
-  [ $(( now - BSWAP0 )) -gt 500 ] && { log "ABORT $1: swap grew by $(( now - BSWAP0 )) MiB since the block began ($BSWAP0 -> $now MiB)"; exit 2; }
-  [ $(( now - SWAP0 )) -gt 1500 ] && { log "ABORT $1: swap is $(( now - SWAP0 )) MiB above the test start ($SWAP0 -> $now MiB)"; exit 2; }
+# Guard on harm, not growth (amendment 2026-12-27): every second, while the server runs. Stops the server and leaves
+# $RUN/harm on sustained swap-in above 50 MiB/s for 10 s, MemAvailable below 4 GiB, or swap used above 4 GiB.
+# Logs per second: swap-in and swap-out MiB (pswpin / pswpout, 4 KiB pages), MemAvailable, MemFree, swap used.
+monitor() {
+  local n=$1 pid=$2 pi0 po0 pi po av fr sw in out hi=0 why t=0
+  read -r pi0 po0 < <(awk '/^pswpin /{i=$2} /^pswpout /{o=$2} END{print i, o}' /proc/vmstat)
+  echo "t,swapin_mib,swapout_mib,avail_mib,free_mib,swap_mib" > "$RUN/mem-$n.csv"
+  echo "0,0,0,$(awk '/^MemAvailable/{a=$2} /^MemFree/{f=$2} END{printf "%d,%d", a/1024, f/1024}' /proc/meminfo),$(swap)" >> "$RUN/mem-$n.csv"
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 1; t=$((t+1))
+    read -r pi po < <(awk '/^pswpin /{i=$2} /^pswpout /{o=$2} END{print i, o}' /proc/vmstat)
+    read -r av fr < <(awk '/^MemAvailable/{a=$2} /^MemFree/{f=$2} END{printf "%d %d", a/1024, f/1024}' /proc/meminfo)
+    sw=$(swap); in=$(( (pi - pi0) * 4 / 1024 )); out=$(( (po - po0) * 4 / 1024 )); pi0=$pi; po0=$po
+    echo "$t,$in,$out,$av,$fr,$sw" >> "$RUN/mem-$n.csv"
+    if [ "$in" -gt 50 ]; then hi=$((hi + 1)); else hi=0; fi
+    why=
+    [ $hi -ge 10 ] && why="swap-in above 50 MiB/s for 10 s"
+    [ "$av" -lt 4096 ] && why="MemAvailable $av MiB, below 4 GiB"
+    [ "$sw" -gt 4096 ] && why="swap used $sw MiB, above 4 GiB"
+    if [ -n "$why" ]; then
+      echo "$n: $why" > "$RUN/harm"; kill -INT "$pid" 2>/dev/null
+      for _ in $(seq 20); do kill -0 "$pid" 2>/dev/null || return; sleep 1; done; kill -TERM "$pid" 2>/dev/null; return
+    fi
+  done
+}
+guard() {  # stops the test if the monitor found harm
+  [ -f "$RUN/harm" ] && { log "ABORT $1: $(cat "$RUN/harm")"; exit 2; }
   return 0
 }
 long_req() { jq -n --rawfile p "$LONG" "{messages:[{role:\"user\",content:(\"Summarise this text.\\n\\n\"+\$p)}],max_tokens:64,seed:1,$SAMPLING}" |
@@ -111,26 +138,36 @@ block() {  # label arm setting: one measured block
       curl -fsS -m 600 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- |
       jq -c --arg b "$n" --arg arm "$arm" --arg s "$s" --arg kind "$kind" --argjson k "$k" \
         '{block:$b,arm:$arm,setting:$s,kind:$kind,k:$k,n:.timings.predicted_n,tps:.timings.predicted_per_second,prompt_n:.timings.prompt_n,draft_n:(.timings.draft_n // 0),draft_n_accepted:(.timings.draft_n_accepted // 0),finish:.choices[0].finish_reason}' >> "$RUN/requests.jsonl" \
-      || { log "ABORT block $n: request $kind $k failed"; exit 1; }
+      || { guard "block $n"; log "ABORT block $n: request $kind $k failed"; exit 1; }
     guard "block $n"
   done < "$PROMPTS"
   long_req | jq -c --arg b "$n" --arg arm "$arm" '{block:$b,arm:$arm,prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second}' >> "$RUN/long.jsonl" \
-    || { log "ABORT block $n: long prompt failed"; exit 1; }
+    || { guard "block $n"; log "ABORT block $n: long prompt failed"; exit 1; }
   guard "block $n"; stop "$n"
-  log "block $n done, peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo " FLAG over $LIMIT"), $(grep -oE 'ubatch <= 8: .*hit rate = [0-9.]+%' "$RUN/server-$n.log" | tail -1) | $INFO"
+  log "block $n done, peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo " FLAG over $LIMIT"), $(grep -oE 'ubatch <= 8: .*hit rate = [0-9.]+%' "$RUN/server-$n.log" | tail -1) | $INFO | $MEMSUM"
   sleep 15
 }
 
+fitted() {  # arm: the setting the earlier run fitted (empty if it dropped the arm)
+  grep -oE "FIT $1: [0-9]+:[0-9]+:[a-z0-9]+:[0-9]+:(gpu|cpu):[0-9]+" "$FIT_FROM/test.log" | tail -1 | sed "s/^FIT $1: //"
+}
+if [ -n "$FIT_FROM" ] && ! [ -f "$FIT_FROM/test.log" ]; then echo "STOP: $FIT_FROM/test.log not found"; exit 3; fi
 if [ "$DRY" = 1 ]; then
+  [ -n "$FIT_FROM" ] && echo "fits from $FIT_FROM: b [$(fitted b)] c [$(fitted c)] d [$(fitted d)]"
   for s in 4096:500:none:0:gpu:0 4096:300:mtp:2:gpu:512 2048:900:mtp:3:gpu:0 4096:500:dflash2:7:cpu:0; do flags "$s"; echo "[$s] $BIN ${F[*]}"; done
   echo "prompts: $(wc -l < "$PROMPTS"), long prompt $(wc -c < "$LONG") bytes"; rm -rf "$RUN"; exit 0
 fi
 log "B-7 | model $(basename "$MODEL") | draft $(sha256sum < "$DRAFT" | cut -c1-16) | build $(git -C llama.cpp-6a72ead rev-parse --short HEAD) | scripts $(git rev-parse --short HEAD) | uptime $(awk '{printf "%d", $1/60}' /proc/uptime) min | RAM available $(awk '/^MemAvailable/{printf "%d", $2/1024}' /proc/meminfo) MiB | swap $SWAP0 MiB"
 A=4096:500:none:0:gpu:0
-fit b mtp 2; B=$FIT; log "FIT b: ${B:-none, arm dropped}"
-fit c mtp 3; C=$FIT; log "FIT c: ${C:-none, arm dropped}"
-fit d dflash2 7; D=$FIT; log "FIT d: ${D:-none, arm dropped}"
-if [ -n "$D" ]; then
+if [ -n "$FIT_FROM" ]; then
+  B=$(fitted b); C=$(fitted c); D=$(fitted d)
+  log "fits from $FIT_FROM: b [${B:-dropped}] c [${C:-dropped}] d [${D:-dropped}]; fit and n-max phases skipped"
+else
+  fit b mtp 2; B=$FIT; log "FIT b: ${B:-none, arm dropped}"
+  fit c mtp 3; C=$FIT; log "FIT c: ${C:-none, arm dropped}"
+  fit d dflash2 7; D=$FIT; log "FIT d: ${D:-none, arm dropped}"
+fi
+if [ -n "$D" ] && [ -z "$FIT_FROM" ]; then
   best=; bt=0
   for nm in 3 5 7; do
     s=$(echo "$D" | awk -F: -v nm=$nm '{print $1":"$2":"$3":"nm":"$5":"$6}'); block "nmax-$nm" "d-nmax$nm" "$s"
@@ -140,6 +177,13 @@ if [ -n "$D" ]; then
   done
   D=$best; log "PICK d: [$D] (highest pooled decode, $(printf %.2f "$bt") tok/s)"
 fi
+# one unmeasured warm-up (amendment 2026-12-27): the daily config, the 10.7K prompt and one short reply
+log "warm-up start [$A] | swap $(swap) MiB"
+start warmup "$A" || { stop warmup; log "ABORT warm-up: the server did not start"; exit 1; }
+long_req > /dev/null || { guard warm-up; log "ABORT warm-up: long prompt failed"; exit 1; }
+jq -n "{messages:[{role:\"user\",content:\"Explain how a bicycle stays upright.\"}],max_tokens:128,seed:1,$SAMPLING}" |
+  curl -fsS -m 300 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- > /dev/null || { guard warm-up; log "ABORT warm-up: short reply failed"; exit 1; }
+guard warm-up; stop warmup; log "warm-up done (not measured), peak VRAM $PEAK MiB | $MEMSUM"; sleep 15
 i=0
 for arm in a b c d d c b a; do
   case $arm in a) s=$A;; b) s=$B;; c) s=$C;; d) s=$D;; esac
