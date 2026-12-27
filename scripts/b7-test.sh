@@ -58,7 +58,8 @@ flags() {
 SWAP0=$(swap)
 start() {  # name setting: starts the server and the samplers; returns 1 if it did not come up
   local n=$1; flags "$2"; echo "$n	${F[*]}" >> "$RUN/cmd.txt"
-  "$BIN" "${F[@]}" > "$RUN/server-$n.log" 2>&1 & SRV=$!
+  # no core dump and no gdb backtrace if it crashes: dumping a ~20 GiB process pushed 1.4 GiB into zram swap (2026-12-27)
+  ( ulimit -c 0; GGML_NO_BACKTRACE=1 exec "$BIN" "${F[@]}" ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
   scripts/sample.sh "$RUN" $SRV "$n" & SMP=$!
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 200 > "$RUN/vram-$n.log" & VS=$!
   for _ in $(seq 240); do curl -sf -m 2 $URL/health >/dev/null && return 0; kill -0 $SRV 2>/dev/null || break; sleep 1; done
@@ -80,15 +81,16 @@ long_req() { jq -n --rawfile p "$LONG" "{messages:[{role:\"user\",content:(\"Sum
   curl -fsS -m 600 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @-; }
 
 probe() {  # name setting: 10.7K prompt and one short reply; sets PEAK (0 if it did not load)
-  local n=$1; BSWAP0=$(swap)
+  # LOADED: 0 did not load, 1 both requests answered, 2 loaded but a request failed (counts as not fitting)
+  local n=$1 ok=1; BSWAP0=$(swap)
   if start "$n" "$2"; then
-    long_req > /dev/null || log "probe $n: long prompt failed"
+    long_req > /dev/null || { log "probe $n: long prompt failed"; ok=0; }
     jq -n "{messages:[{role:\"user\",content:\"Explain how a bicycle stays upright.\"}],max_tokens:128,seed:1,$SAMPLING}" |
-      curl -fsS -m 300 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- > /dev/null || log "probe $n: short reply failed"
-    guard "probe $n"; stop "$n"; LOADED=1
+      curl -fsS -m 300 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- > /dev/null || { log "probe $n: short reply failed"; ok=0; }
+    guard "probe $n"; stop "$n"; LOADED=$([ $ok = 1 ] && echo 1 || echo 2)
   else stop "$n"; PEAK=0; LOADED=0; fi
   printf '%s\t%s\t%s\t%s\t%s\n' "$n" "$2" "$LOADED" "$PEAK" "$INFO" >> "$RUN/fit.tsv"
-  log "probe $n [$2]: $([ $LOADED = 1 ] && echo "peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo ' (over)')" || echo 'did not load') | $INFO"
+  log "probe $n [$2]: $(case $LOADED in 1) echo "peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo ' (over)')";; 2) echo "a request failed, peak VRAM $PEAK MiB";; *) echo 'did not load';; esac) | $INFO"
   sleep 10
 }
 fit() {  # arm drafter nmax: prints the first setting that fits, or nothing

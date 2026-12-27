@@ -29,3 +29,4 @@ Raw output. Each folder has the exact commands (`cmd.txt`); all but the smoke te
 | `2026-12-26-b12b`, `-b12b-probe` | B-12 second run: old daily, new daily, new `-ub 4096` with a 500 MiB cache, mirrored ABBA | **Yes, the upgrade result** (`summary.txt`) |
 | `2026-12-26-ctx28k` | One conversation grown to 28K tokens on the daily config (original weights, 6a72ead): VRAM, RssAnon and swap per turn | For VRAM and memory: yes. Speeds: no, repeated reference text (notes only) |
 | `2026-12-26-oneshot28k` | One fresh 27,963-token prompt in a single message on the daily config (original weights, 6a72ead) | For VRAM: yes. Speeds: no, reference text (notes only) |
+| `2026-12-26-b7` | B-7 first run: stopped during the DFlash2 fit, when a crashed probe's core dump pushed 1.4 GiB into zram swap. MTP fitted at stage 0 only with the cache off | No: fit probes only, no measured blocks |

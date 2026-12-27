@@ -19,7 +19,7 @@ meas = lambda b: [r for r in rows if r["block"] == b and r["k"] > 0]
 print("Fit probes (peak VRAM on the 10.7K prompt, limit 5025 MiB)")
 for line in open(f"{run}/fit.tsv"):
     n, s, loaded, peak, info = line.rstrip("\n").split("\t")
-    print(f"  {n:24s} {'did not load' if loaded == '0' else peak + ' MiB':>12s}  {info}")
+    print(f"  {n:24s} {'did not load' if loaded == '0' else 'crashed ' + peak if loaded == '2' else peak + ' MiB':>12s}  {info}")
 for m in re.finditer(r"(FIT [bcd]: .*|PICK d: .*|n-max \d: .*)$", log, re.M):
     print("  " + m[1])
 
