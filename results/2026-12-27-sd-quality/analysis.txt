@@ -1,0 +1,50 @@
+S-D quality spot check: temperature 0, thinking off, 128 tokens, the same UD-IQ4_XS weights
+tokens counted with llama.cpp's tokenizer; a prompt is 'identical' when both outputs have the same tokens throughout
+
+L vs S0 (pass a of each)
+  prompt    tokens A/B  identical prefix  first divergence
+  en   0     128/128          23 tokens  after "n — there's no single answer, ": "and physicists have deba" vs "because bicycles stay up"
+  en   1     128/128           9 tokens  after "Green Bean to Cup: The Coffee ": "Roasting Journey\n\n## The" vs "Journey\n\n## Harvesting a"
+  en   2     128/128           8 tokens  after "# What Is a Hash Map?\n\n": "## The Simple Definition" vs "A **hash map** is a data"
+  en   3     128/128          25 tokens  after "*green chlorophyll breaks down": "**, revealing other pigm" vs " and fades away**, revea"
+  vi   0     128/128           1 tokens  after "# ": "Tại Sao Bầu Trời Có Màu " vs "Vì Sao Bầu Trời Có Màu X"
+  vi   1     128/128          20 tokens  after "iữa phố xá ồn ào. Gió heo may ": "lùa qua những hàng cây l" vs "thổi qua những hàng cây "
+  vi   2     128/128          13 tokens  after "h Hoạt Động Của Tủ Lạnh 🧊\n\n## ": "💡 Ý tưởng chính\n\nTủ lạnh" vs "Ý tưởng cốt lõi\n\nTủ lạnh"
+  vi   3     128/128          10 tokens  after "# Mèo Mù\n\nCon mèo tam thể ": "len qua khe hàng rào sắt" vs "dừng lại giữa vạch kẻ dà"
+  code 0     128/128          40 tokens  after " is a palindrome.\n    Ignores ": "case and non-alphanumeri" vs "spaces and special chara"
+  code 1     128/128          10 tokens  after "wo Sorted Lists in Python\n\n## ": "Solution\n\n```python\ndef " vs "Implementation\n\n```pytho"
+  code 2     128/128           6 tokens  after "# Bash Script to Find the ": "10 Largest Files in a Fo" vs "Ten Largest Files in a F"
+  code 3     128/128         103 tokens  after "unc, delay) {\n  let timeoutId;": " // Holds the reference " vs "\n\n  return function (..."
+  identical outputs: 0 of 12; identical prefix median 13, min 1, max 103 tokens
+
+S0 against itself (pass a vs b, one server start)
+  prompt    tokens A/B  identical prefix  first divergence
+  en   0     128/128          34 tokens  after "ombination of physical effects": "** that work together. L" vs " and active rider correc"
+  en   1     128/128          21 tokens  after "rocessing\n\nCoffee begins as a ": "stone-like seed inside t" vs "fruit—the coffee cherry—"
+  en   2     128/128          31 tokens  after "nd lets you find the value you": " want almost instantly.\n" vs "'re looking for very qui"
+  en   3     128/128          40 tokens  after "hiding underneath all along — ": "or new pigments are prod" vs "and in some trees, brand"
+  vi   0     128/128           1 tokens  after "# ": "Vì Sao Bầu Trời Có Màu X" vs "Giải thích hiện tượng bầ"
+  vi   1     128/104          13 tokens  after " một hơi thở chậm rãi giữa phố": " xá ồn ào. Gió heo may t" vs ". Gió heo may lùa qua nh"
+  vi   2     128/128          13 tokens  after "h Hoạt Động Của Tủ Lạnh 🧊\n\n## ": "Ý tưởng cốt lõi\n\nTủ lạnh" vs "💡 Ý tưởng cốt lõi\n\nTủ lạ"
+  vi   3     128/128           6 tokens  after "# Mèo Mù\n\n": "Con mèo tam thể dừng lại" vs "Nó tỉnh dậy giữa một con"
+  code 0     128/128          40 tokens  after " is a palindrome.\n    Ignores ": "spaces and special chara" vs "case and non-alphanumeri"
+  code 1     128/128         128 tokens  identical
+  code 2     128/128           6 tokens  after "# Bash Script to Find the ": "Ten Largest Files in a F" vs "10 Largest Files in a Fo"
+  code 3     128/128          72 tokens  after "u want to wait until the user ": "has \"stopped\" acting bef" vs "\"stops\" acting before ru"
+  identical outputs: 1 of 12; identical prefix median 31, min 1, max 128 tokens
+
+L against itself (pass a vs b, one server start)
+  prompt    tokens A/B  identical prefix  first divergence
+  en   0     128/128          33 tokens  after "ebated it for over a century. ": "Several mechanisms work " vs "It turns out that **no s"
+  en   1     128/128          33 tokens  after "sy, and nearly flavorless—hard": " to imagine they'll beco" vs ", pea-like seeds that sm"
+  en   2     128/128           8 tokens  after "# What Is a Hash Map?\n\n": "## The Simple Definition" vs "A **hash map** is a data"
+  en   3     128/128          25 tokens  after "*green chlorophyll breaks down": "**, revealing other pigm" vs " and fades away**, revea"
+  vi   0     128/128           1 tokens  after "# ": "Tại Sao Bầu Trời Có Màu " vs "Giải thích hiện tượng bầ"
+  vi   1     128/128           9 tokens  after "Nội thu về nhẹ như một hơi thở": " chậm rãi giữa phố xá ồn" vs ". Gió heo may lùa qua hà"
+  vi   2     128/128          13 tokens  after "h Hoạt Động Của Tủ Lạnh 🧊\n\n## ": "💡 Ý tưởng chính\n\nTủ lạnh" vs "Ý tưởng cốt lõi\n\nTủ lạnh"
+  vi   3     128/128           6 tokens  after "# Mèo Mù\n\n": "Con mèo tam thể len qua " vs "Nó tỉnh dậy giữa một con"
+  code 0     128/128          68 tokens  after "rcase\n    cleaned = ''.join(ch": ".lower() for ch in s if " vs "ar.lower() for char in s"
+  code 1     128/128          10 tokens  after "wo Sorted Lists in Python\n\n## ": "Solution\n\n```python\ndef " vs "Implementation\n\n```pytho"
+  code 2     128/128         128 tokens  identical
+  code 3     128/128          72 tokens  after "u want to wait until the user ": "has \"stopped\" acting bef" vs "\"stops\" acting before ru"
+  identical outputs: 1 of 12; identical prefix median 25, min 1, max 128 tokens

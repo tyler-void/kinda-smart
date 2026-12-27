@@ -1,0 +1,11 @@
+2026-12-27T15:18:18+07:00 S-D quality spot check | weights Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | llama.cpp 6a72ead | strata 0.2.44 (build 0.1.96; python 3.12.15 at <project>/models/strata/control-0.1.96/python/bin/python3) | scripts f8085bb
+2026-12-27T15:18:32+07:00 S0 loaded
+2026-12-27T15:19:03+07:00 S0 pass a done
+2026-12-27T15:19:34+07:00 S0 pass b done
+2026-12-27T15:20:39+07:00 S0 stopped, peak VRAM 4218 MiB
+2026-12-27T15:20:39+07:00 S0 switches: strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses and admits those routed >= 1.00 and 0.50 more than a resident one; the tier's own copies are off
+2026-12-27T15:20:58+07:00 L loaded
+2026-12-27T15:21:35+07:00 L pass a done
+2026-12-27T15:22:12+07:00 L pass b done
+2026-12-27T15:22:16+07:00 L stopped, peak VRAM 4856 MiB
+2026-12-27T15:22:16+07:00 SD QUALITY DONE
