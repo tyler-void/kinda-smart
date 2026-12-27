@@ -21,7 +21,8 @@ decodes 24-29% slower than the daily config.
 
 The follow-up (results/2026-12-27-b7-e, mirrored e b b e) separates the two causes: against the daily config with the
 cache off and no drafter, MTP n-max 2 decodes -2.8% (95% -12.6 to +6.9), +9.1% on code (66% accepted) and -14.8% on
-Vietnamese (37%). Drafting is about even; the loss is the cache being off.
+Vietnamese (37%). Drafting is about even; the loss is the cache being off. That last step chains two sweeps
+through their common arm (b): (a) and (e), the daily config with and without the cache, never ran together.
 
 Revisit if a build lets a draft share the compute buffers while the cache borrows, or keeps DFlash2's compute on the CPU:
 MTP with the cache on might then gain on code.

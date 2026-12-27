@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# Spec §36 B-10: Strata against llama.cpp on byte-identical weights (Unsloth UD-IQ4_XS, D-006). Rules: ops notes, "B-10 rules".
+#   L  = llama.cpp 6a72ead, the daily config, no drafter
+#   S0 = Strata 0.2.44 (engine 0.1.94), no drafter (MTP off and no --spec lookup drafting)
+#   S1 = Strata with its MTP draft layer       S2 = Strata with its DFlash2 drafter
+# Every S arm: one request at a time (strata serve --parallel 1), context 32,768, bound to 127.0.0.1, --offline, all of
+# Strata's folders inside the project (scripts/strata-env.sh).
+# Fit: per S arm, the first --vram-reserve-mib whose peak VRAM (200 ms) over the 10.7K and 28K prompts and one short reply
+# is <= 5025 MiB with every request answered: start at setup's value; over the limit, raise it by the overshoot rounded up
+# to 100 MiB, then by 100 MiB at a time; give up (arm dropped) above 4,000 MiB.
+# Then one unmeasured warm-up (L) and mirrored blocks L S0 S1 S2 S2 S1 S0 L. Guard on harm, not growth (as B-7).
+# Usage: scripts/b10-test.sh results/<run>        DRY=1 prints the plan only
+set -u -o pipefail
+cd "$(dirname "$0")/.." || exit 1
+RUN=${1:?usage: b10-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; ORDER=${ORDER:-L S0 S1 S2 S2 S1 S0 L}
+LBIN=llama.cpp-6a72ead/build/bin/llama-server
+MODEL=$(find models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/ -path '*UD-IQ4_XS/*-00001-of-00002.gguf' | head -1)
+P=models/strata/profiles; SLOG=models/strata/xdg/data/strata/install/strata-qwen4-35b-a3b-ud-iq4_xs.log
+for f in "$MODEL" $P/base-off.json $P/base-mtp.json $P/base-df2.json; do [ -f "$f" ] || { echo "STOP: $f missing"; exit 3; }; done
+if [ "$DRY" != 1 ]; then
+  if pgrep -x 'llama-server|llama-bench|strata' >/dev/null || ss -ltn | grep -q ':8080 '; then echo "STOP: a server is running"; exit 3; fi
+  [ -e "$RUN" ] && { echo "STOP: $RUN exists"; exit 3; }
+  mkdir -p "$RUN"; scripts/env-capture.sh > "$RUN/env.txt"
+  scripts/preflight.sh "$RUN" || { echo "STOP: preflight failed, see $RUN/preflight.txt"; exit 4; }
+else RUN=$(mktemp -d); fi
+log() { echo "$(date -Is) $*" | tee -a "$RUN/test.log"; }
+swap() { free -m | awk '/^Swap:/{print $3}'; }
+LONG10=$RUN/long10-prompt.txt; head -c 40000 llama.cpp/docs/build.md > "$LONG10"              # the B-12 10.7K prompt
+LONG28=$RUN/long28-prompt.txt; head -c 95065 llama.cpp/tools/server/README.md > "$LONG28"     # results/2026-12-26-oneshot28k
+PROMPTS=$RUN/prompts.tsv
+cat > "$PROMPTS" <<'EOF'
+en	0	Explain how a bicycle stays upright.
+en	1	Describe how coffee is roasted, from green beans to the cup.
+en	2	Explain what a hash map is to a beginner, with an everyday example.
+en	3	Why do leaves change colour in autumn? Explain the chemistry simply.
+vi	0	Giải thích vì sao bầu trời có màu xanh.
+vi	1	Viết một đoạn văn ngắn về Hà Nội vào mùa thu.
+vi	2	Giải thích cách hoạt động của tủ lạnh cho học sinh cấp hai.
+vi	3	Kể một câu chuyện ngắn về một con mèo đi lạc trong thành phố.
+code	0	Write a Python function that checks whether a string is a palindrome, with two tests.
+code	1	Write a Python function that merges two sorted lists, with tests.
+code	2	Write a bash script that finds the ten largest files in a folder.
+code	3	Write a JavaScript function that debounces another function, and explain it.
+EOF
+SAMPLING='temperature:1.0,top_p:0.95,top_k:20,min_p:0.0,cache_prompt:false,chat_template_kwargs:{enable_thinking:true}'
+LFLAGS=(-m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4 -ngl 99 -c 32768 -fa on --lazy-mode on -ot per_layer_token_embd=CPU
+  --load-mode mmap --moe-cache-mib 500 --moe-cache-cpu-share 0.98 -b 4096 -ub 4096 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --n-cpu-moe 40)
+
+profile() {  # arm reserve: writes $RUN/profile-<arm>-r<reserve>.json from the arm's base and prints its path
+  local arm=$1 r=$2 base out
+  case $arm in S0) base=$P/base-off.json;; S1) base=$P/base-mtp.json;; S2) base=$P/base-df2.json;; esac
+  out=$RUN/profile-$arm-r$r.json
+  jq --argjson r "$r" --arg arm "$arm" '
+    def drop(f): . as $a | [range(0; $a|length) as $i | select($a[$i] != f and ($i == 0 or $a[$i-1] != f)) | $a[$i]];
+    .args |= (drop("--vram-reserve-mib") + ["--vram-reserve-mib", ($r|tostring)])
+    | if $arm == "S0" then .args |= drop("--spec") else . end
+    | .parallel = 1 | .port = 8080' "$base" > "$out"
+  echo "$out"
+}
+# a crash leaves no core dump and no gdb backtrace (record 01MATS3PTN53W4M4QMRZBRZ70Y)
+start() {  # name arm [reserve]: starts L or Strata plus the samplers; returns 1 if it did not come up
+  local n=$1 arm=$2 r=${3:-} pf t0
+  LOGOFF=$(stat -c %s "$SLOG" 2>/dev/null || echo 0)
+  if [ "$arm" = L ]; then
+    echo "$n	$LBIN ${LFLAGS[*]}" >> "$RUN/cmd.txt"
+    ( ulimit -c 0; GGML_NO_BACKTRACE=1 exec "$LBIN" "${LFLAGS[@]}" ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
+  else
+    pf=$(profile "$arm" "$r"); echo "$n	strata serve --profile $pf --host 127.0.0.1 --port 8080 --parallel 1 --offline | args: $(jq -r '.args|join(" ")' "$pf")" >> "$RUN/cmd.txt"
+    ( ulimit -c 0; exec scripts/strata-env.sh strata serve --profile "$pf" --host 127.0.0.1 --port 8080 --parallel 1 --offline ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
+  fi
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 200 > "$RUN/vram-$n.log" & VS=$!
+  monitor "$n" $SRV & MON=$!
+  ENG=; SMP=
+  # Strata's /health says "ok" while it loads; its "loaded" field says when the model is in (llama-server: ok = loaded)
+  ready() { if [ "$arm" = L ]; then curl -sf -m 2 $URL/health >/dev/null; else [ "$(curl -sf -m 2 $URL/health | jq -r '.loaded // false' 2>/dev/null)" = true ]; fi; }
+  for t0 in $(seq 900); do ready && break; kill -0 $SRV 2>/dev/null || break; sleep 1; done
+  ENG=$([ "$arm" = L ] && echo $SRV || pgrep -n -x strata); [ -n "$ENG" ] && { scripts/sample.sh "$RUN" "$ENG" "$n" & SMP=$!; }
+  ready
+}
+stop() {  # name: stops the server (and Strata's engine), prints peak VRAM and memory summary; copies Strata's engine log
+  local n=$1 i
+  kill -INT $SRV 2>/dev/null
+  for i in $(seq 60); do kill -0 $SRV 2>/dev/null || break; sleep 1; done
+  kill -0 $SRV 2>/dev/null && kill -TERM $SRV 2>/dev/null; wait $SRV 2>/dev/null
+  if [ -n "${ENG:-}" ] && [ "$ENG" != "$SRV" ]; then
+    for i in $(seq 30); do kill -0 $ENG 2>/dev/null || break; sleep 1; done
+    kill -0 $ENG 2>/dev/null && { log "note: engine $ENG still running after the server stopped; sending SIGTERM"; kill -TERM $ENG; sleep 5; }
+  fi
+  kill $VS 2>/dev/null; wait $VS 2>/dev/null; [ -n "${SMP:-}" ] && wait $SMP 2>/dev/null; wait $MON 2>/dev/null; SRV=
+  [ -f "$SLOG" ] && tail -c +$((LOGOFF + 1)) "$SLOG" > "$RUN/engine-$n.log" 2>/dev/null
+  PEAK=$(sort -n "$RUN/vram-$n.log" | tail -1); PEAK=${PEAK:-0}
+  MEMSUM=$(awk -F, 'NR>1{i+=$2; o+=$3; if(NR==2||$5<f)f=$5; e=$6} NR==2{s=$6} END{printf "swap %d -> %d MiB (%+d), swap-in %d MiB, swap-out %d MiB, MemFree min %d MiB", s, e, e-s, i, o, f}' "$RUN/mem-$n.csv")
+}
+trap '[ -n "${SRV:-}" ] && kill -INT $SRV 2>/dev/null; [ -n "${ENG:-}" ] && kill -INT $ENG 2>/dev/null; kill ${VS:-} 2>/dev/null; wait 2>/dev/null' EXIT
+# guard on harm, not growth (B-7 amendment 2026-12-27): swap-in > 50 MiB/s for 10 s, MemAvailable < 4 GiB, swap > 4 GiB
+monitor() {
+  local n=$1 pid=$2 pi0 po0 pi po av fr sw in out hi=0 why t=0
+  read -r pi0 po0 < <(awk '/^pswpin /{i=$2} /^pswpout /{o=$2} END{print i, o}' /proc/vmstat)
+  echo "t,swapin_mib,swapout_mib,avail_mib,free_mib,swap_mib" > "$RUN/mem-$n.csv"
+  echo "0,0,0,$(awk '/^MemAvailable/{a=$2} /^MemFree/{f=$2} END{printf "%d,%d", a/1024, f/1024}' /proc/meminfo),$(swap)" >> "$RUN/mem-$n.csv"
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 1; t=$((t+1))
+    read -r pi po < <(awk '/^pswpin /{i=$2} /^pswpout /{o=$2} END{print i, o}' /proc/vmstat)
+    read -r av fr < <(awk '/^MemAvailable/{a=$2} /^MemFree/{f=$2} END{printf "%d %d", a/1024, f/1024}' /proc/meminfo)
+    sw=$(swap); in=$(( (pi - pi0) * 4 / 1024 )); out=$(( (po - po0) * 4 / 1024 )); pi0=$pi; po0=$po
+    echo "$t,$in,$out,$av,$fr,$sw" >> "$RUN/mem-$n.csv"
+    if [ "$in" -gt 50 ]; then hi=$((hi + 1)); else hi=0; fi
+    why=
+    [ $hi -ge 10 ] && why="swap-in above 50 MiB/s for 10 s"
+    [ "$av" -lt 4096 ] && why="MemAvailable $av MiB, below 4 GiB"
+    [ "$sw" -gt 4096 ] && why="swap used $sw MiB, above 4 GiB"
+    if [ -n "$why" ]; then
+      echo "$n: $why" > "$RUN/harm"; kill -INT "$pid" 2>/dev/null
+      for _ in $(seq 20); do kill -0 "$pid" 2>/dev/null || return; sleep 1; done; kill -TERM "$pid" 2>/dev/null; return
+    fi
+  done
+}
+guard() { [ -f "$RUN/harm" ] && { log "ABORT $1: $(cat "$RUN/harm")"; exit 2; }; return 0; }
+long_req() {  # file: one long prompt, a 64-token reply
+  jq -n --rawfile p "$1" "{messages:[{role:\"user\",content:(\"Summarise this text.\\n\\n\"+\$p)}],max_tokens:64,seed:1,$SAMPLING}" |
+    curl -fsS -m 1200 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @-; }
+short_req() { jq -n "{messages:[{role:\"user\",content:\"Explain how a bicycle stays upright.\"}],max_tokens:128,seed:1,$SAMPLING}" |
+  curl -fsS -m 600 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @-; }
+route_note() {  # name: what the running Strata engine is (the first S start only)
+  [ -n "${ROUTE_DONE:-}" ] && return; ROUTE_DONE=1
+  log "engine process: pid ${ENG:-?} comm=$(cat /proc/${ENG:-0}/comm 2>/dev/null) exe=$(readlink /proc/${ENG:-0}/exe 2>/dev/null | sed "s#$PWD/#<project>/#")"
+  grep -h -i -E 'route|q4_lite|q4-lite|strata_on_main|engine [0-9]|geometry|shape' "$RUN/server-$1.log" "$RUN/engine-$1.log" 2>/dev/null | sed "s#$PWD/#<project>/#g" | head -8 | while IFS= read -r l; do log "route line: $l"; done
+}
+
+probe() {  # arm reserve: sets PEAK and OK (1 = every request answered)
+  local arm=$1 r=$2 n="fit-$1-r$2"; OK=1
+  if start "$n" "$arm" "$r"; then
+    long_req "$LONG10" > /dev/null || OK=0; guard "probe $n"
+    long_req "$LONG28" > /dev/null || OK=0; guard "probe $n"
+    short_req > /dev/null || OK=0; guard "probe $n"
+  else OK=0; fi
+  stop "$n"; route_note "$n"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$n" "$arm" "$r" "$OK" "$PEAK" >> "$RUN/fit.tsv"
+  log "probe $n: $([ $OK = 1 ] && echo "peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo ' (over)')" || echo "a request failed or it did not start, peak $PEAK MiB") | $MEMSUM"
+  sleep 10
+}
+fit() {  # arm: sets FITR to the fitted reserve, or empty
+  local arm=$1 r; r=$(jq -r '.args as $a | [range(0; $a|length) | select($a[.] == "--vram-reserve-mib")] | if length > 0 then $a[.[0] + 1] else "700" end' $P/base-off.json)
+  FITR=
+  while [ "$r" -le 4000 ]; do
+    probe "$arm" "$r"
+    if [ $OK = 1 ] && [ "$PEAK" -le $LIMIT ]; then FITR=$r; return; fi
+    if [ $OK = 1 ] && [ -z "${stepped:-}" ]; then r=$(( r + ( (PEAK - LIMIT + 99) / 100 ) * 100 )); stepped=1; else r=$(( r + 100 )); fi
+  done
+}
+block() {  # label arm [reserve]
+  local n=$1 arm=$2 r=${3:-} kind k p which
+  log "block $n ($arm${r:+, reserve $r}) start | swap $(swap) MiB"
+  start "$n" "$arm" "$r" || { stop "$n"; guard "block $n"; log "ABORT block $n: the server did not start"; exit 1; }
+  while IFS=$'\t' read -r kind k p; do
+    jq -n --arg p "$p" --argjson seed $(( 1000 + k )) "{messages:[{role:\"user\",content:\$p}],max_tokens:384,seed:\$seed,$SAMPLING}" |
+      curl -fsS -m 900 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- |
+      jq -c --arg b "$n" --arg arm "$arm" --arg kind "$kind" --argjson k "$k" \
+        '{block:$b,arm:$arm,kind:$kind,k:$k,n:.timings.predicted_n,tps:.timings.predicted_per_second,prompt_n:.timings.prompt_n,draft_n:(.timings.draft_n // 0),draft_n_accepted:(.timings.draft_n_accepted // 0),finish:.choices[0].finish_reason}' >> "$RUN/requests.jsonl" \
+      || { guard "block $n"; log "ABORT block $n: request $kind $k failed"; exit 1; }
+    guard "block $n"
+  done < "$PROMPTS"
+  for which in 10 28; do
+    f=$LONG10; [ $which = 28 ] && f=$LONG28
+    long_req "$f" | jq -c --arg b "$n" --arg arm "$arm" --arg w "$which" '{block:$b,arm:$arm,prompt:("\($w)K"),prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second}' >> "$RUN/long.jsonl" \
+      || { guard "block $n"; log "ABORT block $n: the ${which}K prompt failed"; exit 1; }
+    guard "block $n"
+  done
+  stop "$n"
+  log "block $n done, peak VRAM $PEAK MiB$([ "$PEAK" -gt $LIMIT ] && echo " FLAG over $LIMIT") | $MEMSUM"
+  sleep 15
+}
+
+if [ "$DRY" = 1 ]; then
+  echo "L: $LBIN ${LFLAGS[*]}"
+  for a in S0 S1 S2; do echo "$a: strata serve --parallel 1 | $(jq -r '.args|join(" ")' "$(profile $a 900)")"; done
+  echo "order: $ORDER | prompts $(wc -l < "$PROMPTS") | long prompts $(wc -c < "$LONG10") / $(wc -c < "$LONG28") bytes"; rm -rf "$RUN"; exit 0
+fi
+log "B-10 | weights $(basename "$MODEL") | llama.cpp $(git -C llama.cpp-6a72ead rev-parse --short HEAD) | $(scripts/strata-env.sh strata --version 2>&1 | head -1 | sed "s#$PWD/#<project>/#g") | scripts $(git rev-parse --short HEAD) | swap $(swap) MiB"
+declare -A R
+for a in S0 S1 S2; do unset stepped; fit $a; R[$a]=$FITR; log "FIT $a: ${FITR:+--vram-reserve-mib $FITR}${FITR:-none, arm dropped}"; done
+log "warm-up start (L, not measured)"
+start warmup L || { stop warmup; log "ABORT warm-up: the server did not start"; exit 1; }
+long_req "$LONG10" > /dev/null || { guard warm-up; log "ABORT warm-up: long prompt failed"; exit 1; }
+short_req > /dev/null || { guard warm-up; log "ABORT warm-up: short reply failed"; exit 1; }
+guard warm-up; stop warmup; log "warm-up done (not measured), peak VRAM $PEAK MiB | $MEMSUM"; sleep 15
+i=0
+for arm in $ORDER; do
+  if [ "$arm" != L ] && [ -z "${R[$arm]}" ]; then continue; fi
+  i=$((i+1)); block "$i-$arm" "$arm" "${R[$arm]:-}"
+done
+log "B10 DONE"
