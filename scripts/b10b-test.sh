@@ -233,7 +233,7 @@ probe fit-L L ""
 log "FIT L: the daily config, loading spike $SPIKE MiB, steady $STEADY MiB"
 probe fit-Lk Lk ""; [ "$VERDICT" = fits ] && R[Lk]=daily
 log "FIT Lk: $([ "$VERDICT" = fits ] && echo "the daily config + ngram-simple, loading spike $SPIKE MiB, steady $STEADY MiB" || echo "none, arm dropped ($VERDICT)")"
-for a in S0 S1 S2; do unset stepped; fit $a; R[$a]=$FITR; log "FIT $a: ${FITR:+--vram-reserve-mib $FITR}${FITR:-none, arm dropped ($FITWHY)}"; done
+for a in S0 S1 S2; do unset stepped; fit $a; R[$a]=$FITR; log "FIT $a: $([ -n "$FITR" ] && echo "--vram-reserve-mib $FITR" || echo "none, arm dropped ($FITWHY)")"; done
 probe nocap-S1-r512 S1 512 --no-capture; log "NO-CAPTURE probe (recorded, not used): S1 reserve 512 --no-capture -> $VERDICT"
 [ -n "${R[S0]:-}${R[S1]:-}${R[S2]:-}" ] || { log "B10b DONE: no Strata arm fits, no blocks run"; exit 0; }
 log "warm-up start (L, not measured)"

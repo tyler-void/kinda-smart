@@ -1,0 +1,5 @@
+ruff reports problems in this repository. Run:
+  .venv-trial/bin/ruff check --no-cache .
+Fix them in the source without changing behaviour. Do not add "noqa" comments and do not change ruff's settings.
+The unit tests must still pass:
+  .venv-trial/bin/python -m pytest -q -m "not officecli and not slow" tests/unit

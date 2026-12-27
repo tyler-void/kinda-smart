@@ -1,0 +1,3 @@
+Some unit tests in tests/unit fail. Run them with:
+  .venv-trial/bin/python -m pytest -q -m "not officecli and not slow" tests/unit
+Find the bug in the source code under src/ and fix it. Do not change any test. When the tests pass, stop.

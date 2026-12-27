@@ -1,0 +1,7 @@
+Add two functions to src/keyline/units.py, next to the cm ones:
+- emu_to_pt(emu) -> Fraction: EMU to points, exact (12700 EMU = 1 pt), like emu_to_cm.
+- fmt_pt(emu) -> str: EMU as points for messages, up to 2 decimals with trailing zeros dropped (use fmt_num),
+  e.g. 158750 EMU -> "12.5", 127000 EMU -> "10".
+Keep the module's style. The unit tests and ruff must stay clean:
+  .venv-trial/bin/python -m pytest -q -m "not officecli and not slow" tests/unit
+  .venv-trial/bin/ruff check --no-cache .

@@ -1,0 +1,5 @@
+The functions fmt_pct and autofit_note in src/keyline/units.py have no unit tests. Write them in a new file
+tests/unit/test_units_format.py. Cover the documented behaviour (see their docstrings), including edge cases you
+think matter. Do not change the source. The unit tests and ruff must pass:
+  .venv-trial/bin/python -m pytest -q -m "not officecli and not slow" tests/unit
+  .venv-trial/bin/ruff check --no-cache .

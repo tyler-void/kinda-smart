@@ -56,4 +56,4 @@ for c in 500 400 300 200 100 0; do
   kill $VS 2>/dev/null; wait $VS 2>/dev/null; VS=
   [ -n "$FIT" ] && break; sleep 10
 done
-log "AGENT FIT DONE: ${FIT:+--moe-cache-mib $FIT}${FIT:-no cache setting fits}"
+log "AGENT FIT DONE: $([ -n "$FIT" ] && echo "--moe-cache-mib $FIT" || echo "no cache setting fits")"
