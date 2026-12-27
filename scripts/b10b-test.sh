@@ -2,6 +2,8 @@
 # Spec §36 B-10b, the rerun of B-10: Strata against llama.cpp on byte-identical weights (Unsloth UD-IQ4_XS, D-006).
 # Rules: ops notes, "B-10 rules" and "B-10b rules" (the latter win where they differ).
 #   L  = llama.cpp 6a72ead, the daily config, no drafter
+#   Lk = L + llama.cpp's prompt-lookup drafting, no draft model (--spec-type ngram-simple, lookup 3 tokens, drafts up to
+#        12), shaped like S0's lookup (--suffix-draft 3, --lookup-max-t 12): the same kind, not the same algorithm
 #   S0 = Strata 0.2.44 (engine 0.1.94), no draft model: --spec 2, the native pack's minimum, as setup wrote it; it drafts
 #        by prompt lookup only ("suffix drafts", --suffix-draft 3 by default), seen in one launch on 2026-12-27
 #   S1 = Strata with its MTP draft layer       S2 = Strata with its DFlash2 drafter (both keep prompt lookup too)
@@ -9,16 +11,17 @@
 # Strata's folders inside the project (scripts/strata-env.sh).
 # Fit, two tiers for every arm, L included (VRAM sampled every 200 ms, split at the sample where the server says it is
 # loaded): steady peak (after loaded) <= 5025 MiB AND loading spike (up to loaded) <= 5725 MiB, every request answered
-# (the 10.7K and 28K prompts and one short reply). S arms start at setup's --vram-reserve-mib; steady over: raise it by
-# the overshoot rounded up to 100 MiB, then by 100 MiB at a time; give up above 4,000 MiB. L has no reserve: one probe.
+# (the 10.7K and 28K prompts and one short reply). L and Lk get one probe each (no reserve); L failing stops the run,
+# Lk failing drops Lk. S arms start at setup's --vram-reserve-mib; steady over: raise it by
+# the overshoot rounded up to 100 MiB, then by 100 MiB at a time; give up above 4,000 MiB.
 # An arm must still be itself: S1 without its draft layer, S2 without DFlash2, or any S arm with 0 expert-cache slots
 # is dropped, not fitted. A startup error that is not about VRAM drops the arm at once instead of stepping the reserve.
 # One extra probe, S1 at reserve 512 with --no-capture (no CUDA graph replay), is recorded and never used.
-# Then one unmeasured warm-up (L) and mirrored blocks L S0 S1 S2 S2 S1 S0 L. Guard on harm, not growth (as B-7).
+# Then one unmeasured warm-up (L) and mirrored blocks L Lk S0 S1 S2 S2 S1 S0 Lk L. Guard on harm, not growth (as B-7).
 # Usage: scripts/b10b-test.sh results/<run>        DRY=1 prints the plan only
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
-RUN=${1:?usage: b10b-test.sh results/<run>}; LIMIT=5025; SPIKE_LIMIT=5725; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; ORDER=${ORDER:-L S0 S1 S2 S2 S1 S0 L}
+RUN=${1:?usage: b10b-test.sh results/<run>}; LIMIT=5025; SPIKE_LIMIT=5725; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; ORDER=${ORDER:-L Lk S0 S1 S2 S2 S1 S0 Lk L}
 LBIN=llama.cpp-6a72ead/build/bin/llama-server
 MODEL=$(find models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/ -path '*UD-IQ4_XS/*-00001-of-00002.gguf' | head -1)
 P=models/strata/profiles; EPAT='engine/0\.1\.94-linux-x86_64-cuda-cuda13/strata --serve'; SLOG=models/strata/xdg/data/strata/install/strata-qwen4-35b-a3b-ud-iq4_xs.log
@@ -51,6 +54,9 @@ EOF
 SAMPLING='temperature:1.0,top_p:0.95,top_k:20,min_p:0.0,cache_prompt:false,chat_template_kwargs:{enable_thinking:true}'
 LFLAGS=(-m "$MODEL" --host 127.0.0.1 --port 8080 --no-ui -lv 4 -ngl 99 -c 32768 -fa on --lazy-mode on -ot per_layer_token_embd=CPU
   --load-mode mmap --moe-cache-mib 500 --moe-cache-cpu-share 0.98 -b 4096 -ub 4096 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --n-cpu-moe 40)
+# --spec-draft-n-max does not cap ngram-simple (6a72ead common/arg.cpp:4319, common/speculative.cpp:3096): size-m does
+LKFLAGS=("${LFLAGS[@]}" --spec-type ngram-simple --spec-ngram-simple-size-n 3 --spec-ngram-simple-size-m 12)
+isL() { [ "$1" = L ] || [ "$1" = Lk ]; }
 
 profile() {  # arm reserve [extra arg]: writes $RUN/profile-<arm>-r<reserve>[<extra>].json from the arm's base, prints its path
   local arm=$1 r=$2 x=${3:-} base out    # every arm keeps setup's --spec (the native pack refuses to start without one)
@@ -66,9 +72,10 @@ profile() {  # arm reserve [extra arg]: writes $RUN/profile-<arm>-r<reserve>[<ex
 start() {  # name arm [reserve] [extra arg]: starts L or Strata plus the samplers; returns 1 if it did not come up
   local n=$1 arm=$2 r=${3:-} x=${4:-} pf t0
   LOGOFF=$(stat -c %s "$SLOG" 2>/dev/null || echo 0)
-  if [ "$arm" = L ]; then
-    echo "$n	$LBIN ${LFLAGS[*]}" >> "$RUN/cmd.txt"
-    ( ulimit -c 0; GGML_NO_BACKTRACE=1 exec "$LBIN" "${LFLAGS[@]}" ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
+  if isL "$arm"; then
+    local fl=("${LFLAGS[@]}"); [ "$arm" = Lk ] && fl=("${LKFLAGS[@]}")
+    echo "$n	$LBIN ${fl[*]}" >> "$RUN/cmd.txt"
+    ( ulimit -c 0; GGML_NO_BACKTRACE=1 exec "$LBIN" "${fl[@]}" ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
   else
     pf=$(profile "$arm" "$r" "$x"); echo "$n	strata serve --profile $pf --host 127.0.0.1 --port 8080 --parallel 1 --offline | args: $(jq -r '.args|join(" ")' "$pf")" >> "$RUN/cmd.txt"
     ( ulimit -c 0; exec scripts/strata-env.sh strata serve --profile "$pf" --host 127.0.0.1 --port 8080 --parallel 1 --offline ) > "$RUN/server-$n.log" 2>&1 & SRV=$!
@@ -77,20 +84,20 @@ start() {  # name arm [reserve] [extra arg]: starts L or Strata plus the sampler
   monitor "$n" $SRV & MON=$!
   ENG=; SMP=
   # Strata's /health says "ok" while it loads; its "loaded" field says when the model is in (llama-server: ok = loaded)
-  ready() { if [ "$arm" = L ]; then curl -sf -m 2 $URL/health >/dev/null; else [ "$(curl -sf -m 2 $URL/health | jq -r '.loaded // false' 2>/dev/null)" = true ]; fi; }
+  ready() { if isL "$arm"; then curl -sf -m 2 $URL/health >/dev/null; else [ "$(curl -sf -m 2 $URL/health | jq -r '.loaded // false' 2>/dev/null)" = true ]; fi; }
   for t0 in $(seq 900); do ready && break; kill -0 $SRV 2>/dev/null || break; sleep 1; done
   LOADED=0; LOADIDX=
   if ready; then LOADED=1; LOADIDX=$(wc -l < "$RUN/vram-$n.log"); fi   # VRAM samples up to here = loading, after = steady
   printf '%s\t%s\t%s\n' "$n" "$LOADED" "${LOADIDX:-}" >> "$RUN/loaded.tsv"
   # the engine's main thread may not be named "strata" (B-10 found none by name): find it by its command line
-  ENG=$([ "$arm" = L ] && echo $SRV || pgrep -n -f "$EPAT"); [ -n "$ENG" ] && { scripts/sample.sh "$RUN" "$ENG" "$n" & SMP=$!; }
+  ENG=$(isL "$arm" && echo $SRV || pgrep -n -f "$EPAT"); [ -n "$ENG" ] && { scripts/sample.sh "$RUN" "$ENG" "$n" & SMP=$!; }
   [ $LOADED = 1 ] && proc_note "$n" "$arm"
   [ $LOADED = 1 ]
 }
 proc_note() {  # name arm: the process name, once for L and once for the first S arm that loads
-  local k=P_$([ "$2" = L ] && echo L || echo S)
+  local k=P_$(isL "$2" && echo L || echo S)
   [ -n "${!k:-}" ] && return; printf -v "$k" 1
-  log "process ($2, $1): pid ${ENG:-?} comm=$(cat /proc/${ENG:-0}/comm 2>/dev/null) exe=$(readlink /proc/${ENG:-0}/exe 2>/dev/null | sed "s#$PWD/#<project>/#")$([ "$2" = L ] || echo " | control (strata serve): pid $SRV comm=$(cat /proc/$SRV/comm 2>/dev/null)")"
+  log "process ($2, $1): pid ${ENG:-?} comm=$(cat /proc/${ENG:-0}/comm 2>/dev/null) exe=$(readlink /proc/${ENG:-0}/exe 2>/dev/null | sed "s#$PWD/#<project>/#")$(isL "$2" || echo " | control (strata serve): pid $SRV comm=$(cat /proc/$SRV/comm 2>/dev/null)")"
 }
 shards() { local f; for f in "$MODEL" "${MODEL/00001-of/00002-of}"; do fincore -b -n -o RES "$(readlink -f "$f")" | awk '{printf "%d ", $1/1048576}'; done; }
 stop() {  # name: stops the server (and Strata's engine), prints peak VRAM and memory summary; copies Strata's engine log
@@ -144,7 +151,7 @@ route_note() {  # name: the route lines of the first S start that loaded
 }
 
 identity() {  # name arm: prints why the arm is not itself (empty = it is)
-  local e="$RUN/engine-$1.log"; [ "$2" = L ] && return
+  local e="$RUN/engine-$1.log"; isL "$2" && return
   grep -qE -- '-> 0 slots|0-slot expert cache' "$e" && { echo "0 expert-cache slots"; return; }
   case $2 in
     S0) grep -qE 'mtp: draft layer loaded|DFlash2 drafter on' "$e" && echo "a draft model was loaded";;
@@ -164,7 +171,7 @@ probe() {  # name arm reserve [extra]: sets OK, VERDICT (fits|steady over|spike 
     long_req "$LONG28" > /dev/null || OK=0; guard "probe $n"
     short_req > /dev/null || OK=0; guard "probe $n"
   else OK=0; fi
-  stop "$n"; [ "$arm" != L ] && [ $LOADED = 1 ] && route_note "$n"
+  stop "$n"; ! isL "$arm" && [ $LOADED = 1 ] && route_note "$n"
   why=$(identity "$n" "$arm")
   if [ -n "$why" ]; then VERDICT="dropped: $why"
   elif [ $OK = 0 ]; then
@@ -204,7 +211,7 @@ block() {  # label arm [reserve]
   done < "$PROMPTS"
   for which in 10 28; do
     f=$LONG10; [ $which = 28 ] && f=$LONG28
-    long_req "$f" | jq -c --arg b "$n" --arg arm "$arm" --arg w "$which" '{block:$b,arm:$arm,prompt:("\($w)K"),prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second}' >> "$RUN/long.jsonl" \
+    long_req "$f" | jq -c --arg b "$n" --arg arm "$arm" --arg w "$which" '{block:$b,arm:$arm,prompt:("\($w)K"),prompt_n:.timings.prompt_n,prompt_tps:.timings.prompt_per_second,n:.timings.predicted_n,draft_n:(.timings.draft_n // 0),draft_n_accepted:(.timings.draft_n_accepted // 0)}' >> "$RUN/long.jsonl" \
       || { guard "block $n"; log "ABORT block $n: the ${which}K prompt failed"; exit 1; }
     guard "block $n"
   done
@@ -214,7 +221,7 @@ block() {  # label arm [reserve]
 }
 
 if [ "$DRY" = 1 ]; then
-  echo "L: $LBIN ${LFLAGS[*]}"
+  echo "L: $LBIN ${LFLAGS[*]}"; echo "Lk: L + ${LKFLAGS[*]:${#LFLAGS[@]}}"
   for a in S0 S1 S2; do echo "$a: strata serve --parallel 1 | $(jq -r '.args|join(" ")' "$(profile $a 512)" | sed "s#$PWD/#<project>/#g")"; done
   echo "extra: S1 --no-capture | $(jq -r '.args|join(" ")' "$(profile S1 512 --no-capture)" | grep -oE -- '--vram-reserve-mib.*')"
   echo "order: $ORDER | prompts $(wc -l < "$PROMPTS") | long prompts $(wc -c < "$LONG10") / $(wc -c < "$LONG28") bytes"; rm -rf "$RUN"; exit 0
@@ -224,9 +231,11 @@ declare -A R
 probe fit-L L ""
 [ "$VERDICT" = fits ] || { log "ABORT: L, the reference, does not meet the two-tier rule ($VERDICT)"; exit 1; }
 log "FIT L: the daily config, loading spike $SPIKE MiB, steady $STEADY MiB"
+probe fit-Lk Lk ""; [ "$VERDICT" = fits ] && R[Lk]=daily
+log "FIT Lk: $([ "$VERDICT" = fits ] && echo "the daily config + ngram-simple, loading spike $SPIKE MiB, steady $STEADY MiB" || echo "none, arm dropped ($VERDICT)")"
 for a in S0 S1 S2; do unset stepped; fit $a; R[$a]=$FITR; log "FIT $a: ${FITR:+--vram-reserve-mib $FITR}${FITR:-none, arm dropped ($FITWHY)}"; done
 probe nocap-S1-r512 S1 512 --no-capture; log "NO-CAPTURE probe (recorded, not used): S1 reserve 512 --no-capture -> $VERDICT"
-[ -n "${R[S0]}${R[S1]}${R[S2]}" ] || { log "B10b DONE: no Strata arm fits, no blocks run"; exit 0; }
+[ -n "${R[S0]:-}${R[S1]:-}${R[S2]:-}" ] || { log "B10b DONE: no Strata arm fits, no blocks run"; exit 0; }
 log "warm-up start (L, not measured)"
 start warmup L || { stop warmup; log "ABORT warm-up: the server did not start"; exit 1; }
 long_req "$LONG10" > /dev/null || { guard warm-up; log "ABORT warm-up: long prompt failed"; exit 1; }
@@ -234,7 +243,7 @@ short_req > /dev/null || { guard warm-up; log "ABORT warm-up: short reply failed
 guard warm-up; stop warmup; log "warm-up done (not measured), peak VRAM $PEAK MiB | $MEMSUM"; sleep 15
 i=0
 for arm in $ORDER; do
-  if [ "$arm" != L ] && [ -z "${R[$arm]}" ]; then continue; fi
-  i=$((i+1)); block "$i-$arm" "$arm" "${R[$arm]:-}"
+  if [ "$arm" != L ] && [ -z "${R[$arm]:-}" ]; then continue; fi
+  i=$((i+1)); block "$i-$arm" "$arm" "$(isL "$arm" || echo "${R[$arm]}")"
 done
 log "B10b DONE"

@@ -50,20 +50,33 @@ if "L" in arms:
     read = lambda a, p="10K": [lread(b, p) for b in blocks if arm_of(b) == a]
     spread = lambda a: max(read(a)) - min(read(a))
     pooled = lambda a: [st.mean(r["tps"] for r in meas(b)) for b in blocks if arm_of(b) == a]
-    print("\nArms against L (llama.cpp daily config), mirrored")
-    for a in arms:
-        print(f"  {a:3s} pooled decode by block: {', '.join(f'{x:.2f}' for x in pooled(a))}; 10.7K read: {', '.join(f'{x:.0f}' for x in read(a))}; 28K read: {', '.join(f'{x:.0f}' for x in read(a, '28K'))}")
-    for a in arms:
-        if a == "L": continue
-        g = [100 * (v(a, kk) / v("L", kk) - 1) for kk in key]
+    def against(a, ref):
+        g = [100 * (v(a, kk) / v(ref, kk) - 1) for kk in key]
         h = T975[min(len(g) - 1, 10)] * st.stdev(g) / math.sqrt(len(g)); lo = st.mean(g) - h
-        rd = st.mean(read(a)) - st.mean(read("L")); ok_read = rd >= -spread(a)
-        rd28 = st.mean(read(a, "28K")) - st.mean(read("L", "28K"))
-        print(f"  {a:3s} decode {st.mean(g):+5.1f}% (95% {lo:+.1f} to {st.mean(g)+h:+.1f}%), by kind: "
-              + "  ".join(f"{k} {st.mean(100*(v(a,kk)/v('L',kk)-1) for kk in key if kk[0]==k):+.1f}%" for k in kinds)
+        rd = st.mean(read(a)) - st.mean(read(ref)); ok_read = rd >= -spread(a)
+        rd28 = st.mean(read(a, "28K")) - st.mean(read(ref, "28K"))
+        print(f"  {a:3s} vs {ref:3s} decode {st.mean(g):+5.1f}% (95% {lo:+.1f} to {st.mean(g)+h:+.1f}%), by kind: "
+              + "  ".join(f"{k} {st.mean(100*(v(a,kk)/v(ref,kk)-1) for kk in key if kk[0]==k):+.1f}%" for k in kinds)
               + f" | 10.7K read {rd:+.0f} tok/s (own spread {spread(a):.0f}), 28K read {rd28:+.0f}"
               + f" | rule: {'PASS' if lo > 0 and ok_read else 'no change'}"
               + ("" if lo > 0 else " (interval not above 0)") + ("" if ok_read else " (read slower than its spread)"))
+    print("\nPooled decode, 10.7K and 28K read by block")
+    for a in arms:
+        print(f"  {a:3s} pooled decode by block: {', '.join(f'{x:.2f}' for x in pooled(a))}; 10.7K read: {', '.join(f'{x:.0f}' for x in read(a))}; 28K read: {', '.join(f'{x:.0f}' for x in read(a, '28K'))}")
+    print("\nEvery arm against L (llama.cpp daily config, no drafter), B-7's rule")
+    for a in arms:
+        if a != "L": against(a, "L")
+    if "Lk" in arms and "S0" in arms:
+        print("\nS0 against Lk (both with prompt-lookup drafting only: the engines at the same kind of drafting)")
+        against("S0", "Lk")
+    acc = lambda xs: (f"{100*sum(x['draft_n_accepted'] for x in xs)/sum(x['draft_n'] for x in xs):5.1f}% of {sum(x['draft_n'] for x in xs)}"
+                      if sum(x["draft_n"] for x in xs) else "no drafts")
+    print("\nDraft acceptance (measured requests; long prompts: their 64-token replies)")
+    for a in [x for x in arms if x != "L"]:
+        ms = [r for b in blocks if arm_of(b) == a for r in meas(b)]
+        ls = [x for x in longs if arm_of(x["block"]) == a and "draft_n" in x]
+        print(f"  {a:3s} " + "  ".join(f"{k} {acc([r for r in ms if r['kind'] == k])}" for k in kinds)
+              + "  |  " + "  ".join(f"{p} {acc([x for x in ls if x['prompt'] == p])}" for p in ("10K", "28K")))
 
 pat = r"swap (\d+) -> (\d+) MiB \(([+-]\d+)\), swap-in (\d+) MiB, swap-out (\d+) MiB, MemFree min (\d+) MiB"
 print("\nSwap per block: start -> end (growth), swap-in, swap-out, lowest MemFree (MiB)")
