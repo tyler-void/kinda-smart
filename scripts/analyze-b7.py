@@ -67,7 +67,7 @@ if "a" in arms:
 # per drafter: where the fit landed, and what it cost (amendment 2026-12-26)
 fits = {}
 for m in re.finditer(r"FIT ([bcd]): ([^\n]*)", fitlog): fits[m[1]] = m[2].strip()
-if src: fits = {a: v for a, v in zip("bcd", src.groups()[1:]) if v}
+if src: fits = {a: v for a, v in zip("bcd", src.groups()[1:]) if v and v != "dropped"}
 pick = re.search(r"PICK d: \[([^\]]*)\]", log)
 if pick: fits["d"] = pick[1]
 probes = {l.split("\t")[1]: l.rstrip("\n").split("\t") for l in open(f"{fitdir}/fit.tsv")}

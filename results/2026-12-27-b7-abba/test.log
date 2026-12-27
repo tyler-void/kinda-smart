@@ -1,0 +1,17 @@
+2026-12-27T11:12:46+07:00 B-7 | model Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | draft c99a4a280e4a4ef4 | build 6a72ead | scripts 9e65dd7 | uptime 51 min | RAM available 27998 MiB | swap 644 MiB
+2026-12-27T11:12:46+07:00 fits from results/2026-12-27-b7: b [4096:0:mtp:2:gpu:512] c [4096:0:mtp:3:gpu:512] d [dropped]; fit and n-max phases skipped
+2026-12-27T11:12:46+07:00 warm-up start [4096:500:none:0:gpu:0] | swap 644 MiB
+2026-12-27T11:13:04+07:00 warm-up done (not measured), peak VRAM 5008 MiB | swap 644 -> 644 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 2199 MiB
+2026-12-27T11:13:19+07:00 block 1-a (a) start [4096:500:none:0:gpu:0] | swap at start 644 MiB
+2026-12-27T11:15:16+07:00 block 1-a done, peak VRAM 5008 MiB, ubatch <= 8: hits = 790946, misses = 711406 (695796 on the CPU), hit rate = 52.65% | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB |  | swap 644 -> 791 MiB (+147), swap-in 26 MiB, swap-out 122 MiB, MemFree min 632 MiB
+2026-12-27T11:15:31+07:00 block 2-b (b) start [4096:0:mtp:2:gpu:512] | swap at start 791 MiB
+2026-12-27T11:17:59+07:00 block 2-b done, peak VRAM 4766 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 791 -> 799 MiB (+8), swap-in 1 MiB, swap-out 22 MiB, MemFree min 687 MiB
+2026-12-27T11:18:14+07:00 block 3-c (c) start [4096:0:mtp:3:gpu:512] | swap at start 799 MiB
+2026-12-27T11:20:52+07:00 block 3-c done, peak VRAM 4772 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 799 -> 813 MiB (+14), swap-in 0 MiB, swap-out 11 MiB, MemFree min 676 MiB
+2026-12-27T11:21:07+07:00 block 4-c (c) start [4096:0:mtp:3:gpu:512] | swap at start 812 MiB
+2026-12-27T11:23:46+07:00 block 4-c done, peak VRAM 4772 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 812 -> 857 MiB (+45), swap-in 2 MiB, swap-out 45 MiB, MemFree min 752 MiB
+2026-12-27T11:24:01+07:00 block 5-b (b) start [4096:0:mtp:2:gpu:512] | swap at start 856 MiB
+2026-12-27T11:26:30+07:00 block 5-b done, peak VRAM 4766 MiB,  | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB,CUDA0 1060.63 MiB,CUDA_Host 257.52 MiB |  | swap 856 -> 852 MiB (-4), swap-in 2 MiB, swap-out 2 MiB, MemFree min 648 MiB
+2026-12-27T11:26:45+07:00 block 6-a (a) start [4096:500:none:0:gpu:0] | swap at start 852 MiB
+2026-12-27T11:28:41+07:00 block 6-a done, peak VRAM 5008 MiB, ubatch <= 8: hits = 790946, misses = 711406 (695796 on the CPU), hit rate = 52.65% | sharing: no line | compute buffers: CUDA0 1060.63 MiB,CUDA_Host 257.49 MiB |  | swap 852 -> 851 MiB (-1), swap-in 0 MiB, swap-out 0 MiB, MemFree min 819 MiB
+2026-12-27T11:28:56+07:00 B7 DONE
