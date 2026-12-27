@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarise a B-10 run: python3 -I scripts/analyze-b10.py results/<run>. Read-only.
+"""Summarise a B-10 or B-10b run: python3 -I scripts/analyze-b10.py results/<run>. Read-only.
 
 Each kind's first request (k=0) is left out of every mean. Strata arms are compared prompt by prompt with L (llama.cpp's
 daily config): the gain is the mean over prompts of (arm / L - 1), each side averaged over its blocks, with a 95% t interval.
@@ -8,8 +8,9 @@ speed is no lower than L's by more than the arm's own between-block spread. The 
 """
 import json, math, re, statistics as st, sys
 run = sys.argv[1]
-rows = [json.loads(l) for l in open(f"{run}/requests.jsonl")]
-longs = [json.loads(l) for l in open(f"{run}/long.jsonl")]
+import os
+rd = lambda f: [json.loads(l) for l in open(f"{run}/{f}")] if os.path.exists(f"{run}/{f}") else []   # a run stopped in the fit has none
+rows, longs = rd("requests.jsonl"), rd("long.jsonl")
 log = open(f"{run}/test.log").read()
 T975 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23}
 kinds = list(dict.fromkeys(r["kind"] for r in rows))
@@ -19,19 +20,28 @@ arms = list(dict.fromkeys(map(arm_of, blocks)))
 meas = lambda b: [r for r in rows if r["block"] == b and r["k"] > 0]
 lread = lambda b, p: next((x["prompt_tps"] for x in longs if x["block"] == b and x["prompt"] == p), float("nan"))
 
-print("Fit (peak VRAM over the 10.7K and 28K prompts and a short reply, limit 5025 MiB)")
+print("Fit (VRAM over the 10.7K and 28K prompts and a short reply; B-10: whole peak <= 5025 MiB; "
+      "B-10b: steady peak after loaded <= 5025 and loading spike <= 5725 MiB)")
 for line in open(f"{run}/fit.tsv"):
-    n, arm, r, ok, peak = line.rstrip("\n").split("\t")
-    print(f"  {arm:3s} --vram-reserve-mib {r:>5s}: {('peak ' + peak + ' MiB') if ok == '1' else 'failed (peak ' + peak + ')'}")
-for m in re.finditer(r"(FIT S\d: [^\n]*|engine process: [^\n]*|route line: [^\n]*)", log):
+    f = line.rstrip("\n").split("\t")
+    if len(f) == 5:   # B-10: name arm reserve ok peak
+        n, arm, r, ok, peak = f
+        print(f"  {arm:3s} --vram-reserve-mib {r:>5s}: {('peak ' + peak + ' MiB') if ok == '1' else 'failed (peak ' + peak + ')'}")
+    else:             # B-10b: name arm reserve ok spike steady verdict extra
+        n, arm, r, ok, spike, steady, verdict, extra = (f + [""] * 8)[:8]
+        print(f"  {arm:3s} reserve {r:>5s}{(' ' + extra) if extra else '':14s}: spike {spike:>5s}, steady {steady:>5s} MiB -> {verdict}")
+for m in re.finditer(r"(FIT [LS]\d?: [^\n]*|NO-CAPTURE [^\n]*|engine process: [^\n]*|process \([^\n]*|route line: [^\n]*|ABORT[^\n]*|B10b DONE[^\n]*)", log):
     print("  " + m[1])
 
+if not rows:
+    m = re.search(r"ABORT [^\n]*", log); print("\nNo blocks ran." + (" Stopped: " + m[0] if m else "")); sys.exit(0)
 print(f"\n{'block':7s}" + "".join(f"{k:>7s}" for k in kinds) + "    all  accept  10.7K read  28K read  peak VRAM")
 for b in blocks:
     m = meas(b); dn = sum(r["draft_n"] for r in m); da = sum(r["draft_n_accepted"] for r in m)
     line = re.search(rf"block {re.escape(b)} done, peak VRAM (\d+) MiB", log)
+    two = re.search(rf"block {re.escape(b)} done, [^\n]*loading spike (\d+), steady (\d+)", log)
     print(f"{b:7s}" + "".join(f"{st.mean(r['tps'] for r in m if r['kind'] == k):7.1f}" for k in kinds)
-          + f" {st.mean(r['tps'] for r in m):6.1f}  {(f'{100*da/dn:5.1f}%') if dn else '    -'}  {lread(b, '10K'):7.0f} t/s {lread(b, '28K'):6.0f} t/s  {line[1] if line else '?':>6s} MiB")
+          + f" {st.mean(r['tps'] for r in m):6.1f}  {(f'{100*da/dn:5.1f}%') if dn else '    -'}  {lread(b, '10K'):7.0f} t/s {lread(b, '28K'):6.0f} t/s  {line[1] if line else '?':>6s} MiB" + (f" (spike {two[1]}, steady {two[2]})" if two else ""))
 print("first requests (k=0, left out): " + "  ".join(f"{r['block']}/{r['kind']} {r['tps']:.1f}" for r in rows if r["k"] == 0))
 
 if "L" in arms:

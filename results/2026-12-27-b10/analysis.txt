@@ -1,0 +1,77 @@
+Fit (VRAM over the 10.7K and 28K prompts and a short reply; B-10: whole peak <= 5025 MiB; B-10b: steady peak after loaded <= 5025 and loading spike <= 5725 MiB)
+  S0  --vram-reserve-mib   512: failed (peak 268)
+  S0  --vram-reserve-mib   612: failed (peak 270)
+  S0  --vram-reserve-mib   712: failed (peak 270)
+  S0  --vram-reserve-mib   812: failed (peak 268)
+  S0  --vram-reserve-mib   912: failed (peak 212)
+  S0  --vram-reserve-mib  1012: failed (peak 188)
+  S0  --vram-reserve-mib  1112: failed (peak 268)
+  S0  --vram-reserve-mib  1212: failed (peak 170)
+  S0  --vram-reserve-mib  1312: failed (peak 270)
+  S0  --vram-reserve-mib  1412: failed (peak 190)
+  S0  --vram-reserve-mib  1512: failed (peak 270)
+  S0  --vram-reserve-mib  1612: failed (peak 176)
+  S0  --vram-reserve-mib  1712: failed (peak 302)
+  S0  --vram-reserve-mib  1812: failed (peak 270)
+  S0  --vram-reserve-mib  1912: failed (peak 270)
+  S0  --vram-reserve-mib  2012: failed (peak 302)
+  S0  --vram-reserve-mib  2112: failed (peak 270)
+  S0  --vram-reserve-mib  2212: failed (peak 268)
+  S0  --vram-reserve-mib  2312: failed (peak 270)
+  S0  --vram-reserve-mib  2412: failed (peak 180)
+  S0  --vram-reserve-mib  2512: failed (peak 270)
+  S0  --vram-reserve-mib  2612: failed (peak 180)
+  S0  --vram-reserve-mib  2712: failed (peak 302)
+  S0  --vram-reserve-mib  2812: failed (peak 302)
+  S0  --vram-reserve-mib  2912: failed (peak 268)
+  S0  --vram-reserve-mib  3012: failed (peak 188)
+  S0  --vram-reserve-mib  3112: failed (peak 198)
+  S0  --vram-reserve-mib  3212: failed (peak 270)
+  S0  --vram-reserve-mib  3312: failed (peak 270)
+  S0  --vram-reserve-mib  3412: failed (peak 270)
+  S0  --vram-reserve-mib  3512: failed (peak 268)
+  S0  --vram-reserve-mib  3612: failed (peak 268)
+  S0  --vram-reserve-mib  3712: failed (peak 270)
+  S0  --vram-reserve-mib  3812: failed (peak 248)
+  S0  --vram-reserve-mib  3912: failed (peak 168)
+  S1  --vram-reserve-mib   512: peak 5564 MiB
+  S1  --vram-reserve-mib  1112: peak 5596 MiB
+  S1  --vram-reserve-mib  1212: peak 5606 MiB
+  S1  --vram-reserve-mib  1312: peak 5604 MiB
+  S1  --vram-reserve-mib  1412: peak 5494 MiB
+  S1  --vram-reserve-mib  1512: peak 5258 MiB
+  S1  --vram-reserve-mib  1612: peak 5154 MiB
+  S1  --vram-reserve-mib  1712: peak 5040 MiB
+  S1  --vram-reserve-mib  1812: peak 5358 MiB
+  S1  --vram-reserve-mib  1912: peak 5590 MiB
+  S1  --vram-reserve-mib  2012: peak 5488 MiB
+  S1  --vram-reserve-mib  2112: peak 5554 MiB
+  S1  --vram-reserve-mib  2212: peak 5616 MiB
+  S1  --vram-reserve-mib  2312: peak 5630 MiB
+  S1  --vram-reserve-mib  2412: peak 5630 MiB
+  S1  --vram-reserve-mib  2512: peak 5630 MiB
+  S1  --vram-reserve-mib  2612: peak 5630 MiB
+  S1  --vram-reserve-mib  2712: peak 5630 MiB
+  S1  --vram-reserve-mib  2812: peak 5630 MiB
+  S1  --vram-reserve-mib  2912: peak 5630 MiB
+  S1  --vram-reserve-mib  3012: peak 5630 MiB
+  S1  --vram-reserve-mib  3112: peak 5630 MiB
+  S1  --vram-reserve-mib  3212: peak 5630 MiB
+  S1  --vram-reserve-mib  3312: peak 5630 MiB
+  S1  --vram-reserve-mib  3412: peak 5630 MiB
+  S1  --vram-reserve-mib  3512: peak 5630 MiB
+  S1  --vram-reserve-mib  3612: peak 5630 MiB
+  S1  --vram-reserve-mib  3712: peak 5630 MiB
+  S1  --vram-reserve-mib  3812: peak 5630 MiB
+  S1  --vram-reserve-mib  3912: peak 5630 MiB
+  S2  --vram-reserve-mib   512: peak 5532 MiB
+  S2  --vram-reserve-mib  1112: peak 5524 MiB
+  S2  --vram-reserve-mib  1212: peak 5412 MiB
+  S2  --vram-reserve-mib  1312: peak 5296 MiB
+  engine process: pid ? comm= exe=
+  route line:   [strata] 2026-12-27 12:14:58 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --max-context 32768 --vram-reserve-mib 512
+  route line: [strata] 2026-12-27 12:14:58 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --max-context 32768 --vram-reserve-mib 512
+  FIT S0: none, arm dropped
+  FIT S1: none, arm dropped
+
+No blocks ran.

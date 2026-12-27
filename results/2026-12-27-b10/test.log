@@ -1,0 +1,75 @@
+2026-12-27T12:14:54+07:00 B-10 | weights Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | llama.cpp 6a72ead | strata 0.2.44 (build 0.1.96; python 3.12.15 at <project>/models/strata/control-0.1.96/python/bin/python3) | scripts d283b1e | swap 857 MiB
+2026-12-27T12:15:00+07:00 engine process: pid ? comm= exe=
+2026-12-27T12:15:00+07:00 route line:   [strata] 2026-12-27 12:14:58 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --max-context 32768 --vram-reserve-mib 512
+2026-12-27T12:15:00+07:00 route line: [strata] 2026-12-27 12:14:58 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --max-context 32768 --vram-reserve-mib 512
+2026-12-27T12:15:00+07:00 probe fit-S0-r512: a request failed or it did not start, peak 268 MiB | swap 857 -> 857 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 4617 MiB
+2026-12-27T12:15:15+07:00 probe fit-S0-r612: a request failed or it did not start, peak 270 MiB | swap 857 -> 856 MiB (-1), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5451 MiB
+2026-12-27T12:15:31+07:00 probe fit-S0-r712: a request failed or it did not start, peak 270 MiB | swap 856 -> 856 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5387 MiB
+2026-12-27T12:15:45+07:00 probe fit-S0-r812: a request failed or it did not start, peak 268 MiB | swap 856 -> 856 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 4943 MiB
+2026-12-27T12:15:59+07:00 probe fit-S0-r912: a request failed or it did not start, peak 212 MiB | swap 856 -> 851 MiB (-5), swap-in 1 MiB, swap-out 0 MiB, MemFree min 5126 MiB
+2026-12-27T12:16:14+07:00 probe fit-S0-r1012: a request failed or it did not start, peak 188 MiB | swap 848 -> 848 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5440 MiB
+2026-12-27T12:16:28+07:00 probe fit-S0-r1112: a request failed or it did not start, peak 268 MiB | swap 848 -> 848 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5422 MiB
+2026-12-27T12:16:43+07:00 probe fit-S0-r1212: a request failed or it did not start, peak 170 MiB | swap 847 -> 847 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5351 MiB
+2026-12-27T12:16:57+07:00 probe fit-S0-r1312: a request failed or it did not start, peak 270 MiB | swap 847 -> 847 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5429 MiB
+2026-12-27T12:17:12+07:00 probe fit-S0-r1412: a request failed or it did not start, peak 190 MiB | swap 847 -> 844 MiB (-3), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5324 MiB
+2026-12-27T12:17:26+07:00 probe fit-S0-r1512: a request failed or it did not start, peak 270 MiB | swap 844 -> 844 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5445 MiB
+2026-12-27T12:17:42+07:00 probe fit-S0-r1612: a request failed or it did not start, peak 176 MiB | swap 843 -> 843 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5402 MiB
+2026-12-27T12:17:56+07:00 probe fit-S0-r1712: a request failed or it did not start, peak 302 MiB | swap 843 -> 843 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5462 MiB
+2026-12-27T12:18:10+07:00 probe fit-S0-r1812: a request failed or it did not start, peak 270 MiB | swap 843 -> 843 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5395 MiB
+2026-12-27T12:18:25+07:00 probe fit-S0-r1912: a request failed or it did not start, peak 270 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 4819 MiB
+2026-12-27T12:18:40+07:00 probe fit-S0-r2012: a request failed or it did not start, peak 302 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5464 MiB
+2026-12-27T12:18:54+07:00 probe fit-S0-r2112: a request failed or it did not start, peak 270 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5504 MiB
+2026-12-27T12:19:10+07:00 probe fit-S0-r2212: a request failed or it did not start, peak 268 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5368 MiB
+2026-12-27T12:19:24+07:00 probe fit-S0-r2312: a request failed or it did not start, peak 270 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5420 MiB
+2026-12-27T12:19:39+07:00 probe fit-S0-r2412: a request failed or it did not start, peak 180 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5416 MiB
+2026-12-27T12:19:53+07:00 probe fit-S0-r2512: a request failed or it did not start, peak 270 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5489 MiB
+2026-12-27T12:20:08+07:00 probe fit-S0-r2612: a request failed or it did not start, peak 180 MiB | swap 840 -> 840 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5496 MiB
+2026-12-27T12:20:23+07:00 probe fit-S0-r2712: a request failed or it did not start, peak 302 MiB | swap 840 -> 839 MiB (-1), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5466 MiB
+2026-12-27T12:20:38+07:00 probe fit-S0-r2812: a request failed or it did not start, peak 302 MiB | swap 839 -> 839 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5483 MiB
+2026-12-27T12:20:52+07:00 probe fit-S0-r2912: a request failed or it did not start, peak 268 MiB | swap 839 -> 839 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5431 MiB
+2026-12-27T12:21:06+07:00 probe fit-S0-r3012: a request failed or it did not start, peak 188 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5461 MiB
+2026-12-27T12:21:22+07:00 probe fit-S0-r3112: a request failed or it did not start, peak 198 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5481 MiB
+2026-12-27T12:21:36+07:00 probe fit-S0-r3212: a request failed or it did not start, peak 270 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5483 MiB
+2026-12-27T12:21:51+07:00 probe fit-S0-r3312: a request failed or it did not start, peak 270 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5357 MiB
+2026-12-27T12:22:05+07:00 probe fit-S0-r3412: a request failed or it did not start, peak 270 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5510 MiB
+2026-12-27T12:22:20+07:00 probe fit-S0-r3512: a request failed or it did not start, peak 268 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5465 MiB
+2026-12-27T12:22:37+07:00 probe fit-S0-r3612: a request failed or it did not start, peak 268 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5409 MiB
+2026-12-27T12:22:52+07:00 probe fit-S0-r3712: a request failed or it did not start, peak 270 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5325 MiB
+2026-12-27T12:23:07+07:00 probe fit-S0-r3812: a request failed or it did not start, peak 248 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 5274 MiB
+2026-12-27T12:23:22+07:00 probe fit-S0-r3912: a request failed or it did not start, peak 168 MiB | swap 838 -> 838 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 4888 MiB
+2026-12-27T12:23:32+07:00 FIT S0: none, arm dropped
+2026-12-27T12:25:22+07:00 probe fit-S1-r512: peak VRAM 5564 MiB (over) | swap 838 -> 839 MiB (+1), swap-in 5 MiB, swap-out 14 MiB, MemFree min 680 MiB
+2026-12-27T12:27:34+07:00 probe fit-S1-r1112: peak VRAM 5596 MiB (over) | swap 839 -> 892 MiB (+53), swap-in 0 MiB, swap-out 28 MiB, MemFree min 976 MiB
+2026-12-27T12:29:36+07:00 probe fit-S1-r1212: peak VRAM 5606 MiB (over) | swap 892 -> 937 MiB (+45), swap-in 2 MiB, swap-out 32 MiB, MemFree min 784 MiB
+2026-12-27T12:31:43+07:00 probe fit-S1-r1312: peak VRAM 5604 MiB (over) | swap 937 -> 964 MiB (+27), swap-in 30 MiB, swap-out 38 MiB, MemFree min 1047 MiB
+2026-12-27T12:33:42+07:00 probe fit-S1-r1412: peak VRAM 5494 MiB (over) | swap 964 -> 961 MiB (-3), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1336 MiB
+2026-12-27T12:35:37+07:00 probe fit-S1-r1512: peak VRAM 5258 MiB (over) | swap 961 -> 943 MiB (-18), swap-in 15 MiB, swap-out 0 MiB, MemFree min 758 MiB
+2026-12-27T12:37:35+07:00 probe fit-S1-r1612: peak VRAM 5154 MiB (over) | swap 943 -> 938 MiB (-5), swap-in 1 MiB, swap-out 0 MiB, MemFree min 1402 MiB
+2026-12-27T12:39:34+07:00 probe fit-S1-r1712: peak VRAM 5040 MiB (over) | swap 938 -> 935 MiB (-3), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1299 MiB
+2026-12-27T12:41:30+07:00 probe fit-S1-r1812: peak VRAM 5358 MiB (over) | swap 935 -> 934 MiB (-1), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1492 MiB
+2026-12-27T12:43:26+07:00 probe fit-S1-r1912: peak VRAM 5590 MiB (over) | swap 934 -> 930 MiB (-4), swap-in 0 MiB, swap-out 0 MiB, MemFree min 840 MiB
+2026-12-27T12:45:21+07:00 probe fit-S1-r2012: peak VRAM 5488 MiB (over) | swap 930 -> 930 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1390 MiB
+2026-12-27T12:47:16+07:00 probe fit-S1-r2112: peak VRAM 5554 MiB (over) | swap 930 -> 925 MiB (-5), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1463 MiB
+2026-12-27T12:49:11+07:00 probe fit-S1-r2212: peak VRAM 5616 MiB (over) | swap 925 -> 925 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1467 MiB
+2026-12-27T12:51:08+07:00 probe fit-S1-r2312: peak VRAM 5630 MiB (over) | swap 925 -> 922 MiB (-3), swap-in 1 MiB, swap-out 0 MiB, MemFree min 1334 MiB
+2026-12-27T12:53:05+07:00 probe fit-S1-r2412: peak VRAM 5630 MiB (over) | swap 921 -> 921 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1396 MiB
+2026-12-27T12:55:03+07:00 probe fit-S1-r2512: peak VRAM 5630 MiB (over) | swap 921 -> 921 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1153 MiB
+2026-12-27T12:57:00+07:00 probe fit-S1-r2612: peak VRAM 5630 MiB (over) | swap 921 -> 913 MiB (-8), swap-in 3 MiB, swap-out 0 MiB, MemFree min 1569 MiB
+2026-12-27T12:58:57+07:00 probe fit-S1-r2712: peak VRAM 5630 MiB (over) | swap 913 -> 913 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1495 MiB
+2026-12-27T13:00:53+07:00 probe fit-S1-r2812: peak VRAM 5630 MiB (over) | swap 913 -> 913 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1601 MiB
+2026-12-27T13:02:50+07:00 probe fit-S1-r2912: peak VRAM 5630 MiB (over) | swap 913 -> 913 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1367 MiB
+2026-12-27T13:04:48+07:00 probe fit-S1-r3012: peak VRAM 5630 MiB (over) | swap 913 -> 913 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1359 MiB
+2026-12-27T13:06:46+07:00 probe fit-S1-r3112: peak VRAM 5630 MiB (over) | swap 913 -> 912 MiB (-1), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1601 MiB
+2026-12-27T13:08:44+07:00 probe fit-S1-r3212: peak VRAM 5630 MiB (over) | swap 912 -> 912 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1010 MiB
+2026-12-27T13:10:41+07:00 probe fit-S1-r3312: peak VRAM 5630 MiB (over) | swap 912 -> 912 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1333 MiB
+2026-12-27T13:12:39+07:00 probe fit-S1-r3412: peak VRAM 5630 MiB (over) | swap 912 -> 910 MiB (-2), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1372 MiB
+2026-12-27T13:14:38+07:00 probe fit-S1-r3512: peak VRAM 5630 MiB (over) | swap 910 -> 910 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 875 MiB
+2026-12-27T13:16:36+07:00 probe fit-S1-r3612: peak VRAM 5630 MiB (over) | swap 910 -> 907 MiB (-3), swap-in 0 MiB, swap-out 0 MiB, MemFree min 620 MiB
+2026-12-27T13:18:35+07:00 probe fit-S1-r3712: peak VRAM 5630 MiB (over) | swap 907 -> 907 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 886 MiB
+2026-12-27T13:20:31+07:00 probe fit-S1-r3812: peak VRAM 5630 MiB (over) | swap 907 -> 907 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1063 MiB
+2026-12-27T13:22:29+07:00 probe fit-S1-r3912: peak VRAM 5630 MiB (over) | swap 907 -> 899 MiB (-8), swap-in 1 MiB, swap-out 0 MiB, MemFree min 1429 MiB
+2026-12-27T13:22:39+07:00 FIT S1: none, arm dropped
+2026-12-27T13:24:26+07:00 probe fit-S2-r512: peak VRAM 5532 MiB (over) | swap 899 -> 897 MiB (-2), swap-in 0 MiB, swap-out 0 MiB, MemFree min 917 MiB
+2026-12-27T13:26:22+07:00 probe fit-S2-r1112: peak VRAM 5524 MiB (over) | swap 897 -> 827 MiB (-70), swap-in 21 MiB, swap-out 0 MiB, MemFree min 908 MiB
+2026-12-27T13:28:20+07:00 probe fit-S2-r1212: peak VRAM 5412 MiB (over) | swap 827 -> 827 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1317 MiB
+2026-12-27T13:30:20+07:00 probe fit-S2-r1312: peak VRAM 5296 MiB (over) | swap 827 -> 827 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1142 MiB
