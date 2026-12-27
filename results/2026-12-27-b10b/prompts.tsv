@@ -1,0 +1,12 @@
+en	0	Explain how a bicycle stays upright.
+en	1	Describe how coffee is roasted, from green beans to the cup.
+en	2	Explain what a hash map is to a beginner, with an everyday example.
+en	3	Why do leaves change colour in autumn? Explain the chemistry simply.
+vi	0	Giải thích vì sao bầu trời có màu xanh.
+vi	1	Viết một đoạn văn ngắn về Hà Nội vào mùa thu.
+vi	2	Giải thích cách hoạt động của tủ lạnh cho học sinh cấp hai.
+vi	3	Kể một câu chuyện ngắn về một con mèo đi lạc trong thành phố.
+code	0	Write a Python function that checks whether a string is a palindrome, with two tests.
+code	1	Write a Python function that merges two sorted lists, with tests.
+code	2	Write a bash script that finds the ten largest files in a folder.
+code	3	Write a JavaScript function that debounces another function, and explain it.

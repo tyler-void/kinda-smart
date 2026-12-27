@@ -1,0 +1,12 @@
+{"block":"1-L","arm":"L","prompt":"10K","prompt_n":10701,"prompt_tps":929.8403682796963,"n":64,"draft_n":0,"draft_n_accepted":0}
+{"block":"1-L","arm":"L","prompt":"28K","prompt_n":27954,"prompt_tps":1076.633679145832,"n":64,"draft_n":0,"draft_n_accepted":0}
+{"block":"2-Lk","arm":"Lk","prompt":"10K","prompt_n":10701,"prompt_tps":952.1441037757884,"n":64,"draft_n":28,"draft_n_accepted":6}
+{"block":"2-Lk","arm":"Lk","prompt":"28K","prompt_n":27954,"prompt_tps":1005.8493192813802,"n":64,"draft_n":37,"draft_n_accepted":0}
+{"block":"3-S0","arm":"S0","prompt":"10K","prompt_n":10701,"prompt_tps":1312.0,"n":64,"draft_n":2,"draft_n_accepted":0}
+{"block":"3-S0","arm":"S0","prompt":"28K","prompt_n":27954,"prompt_tps":1367.6,"n":64,"draft_n":1,"draft_n_accepted":0}
+{"block":"4-S0","arm":"S0","prompt":"10K","prompt_n":10701,"prompt_tps":1352.6,"n":64,"draft_n":2,"draft_n_accepted":1}
+{"block":"4-S0","arm":"S0","prompt":"28K","prompt_n":27954,"prompt_tps":1385.9,"n":64,"draft_n":1,"draft_n_accepted":0}
+{"block":"5-Lk","arm":"Lk","prompt":"10K","prompt_n":10701,"prompt_tps":916.2747817393398,"n":64,"draft_n":28,"draft_n_accepted":6}
+{"block":"5-Lk","arm":"Lk","prompt":"28K","prompt_n":27954,"prompt_tps":961.7116030776698,"n":64,"draft_n":37,"draft_n_accepted":0}
+{"block":"6-L","arm":"L","prompt":"10K","prompt_n":10701,"prompt_tps":898.7997357271761,"n":64,"draft_n":0,"draft_n_accepted":0}
+{"block":"6-L","arm":"L","prompt":"28K","prompt_n":27954,"prompt_tps":1016.5804733416009,"n":64,"draft_n":0,"draft_n_accepted":0}

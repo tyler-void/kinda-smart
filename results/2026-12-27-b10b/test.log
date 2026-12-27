@@ -1,0 +1,57 @@
+2026-12-27T14:00:12+07:00 B-10b | weights Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | llama.cpp 6a72ead | strata 0.2.44 (build 0.1.96; python 3.12.15 at <project>/models/strata/control-0.1.96/python/bin/python3) | scripts 815e32c | swap 814 MiB
+2026-12-27T14:00:24+07:00 process (L, fit-L): pid 538642 comm=llama-server exe=<project>/llama.cpp-6a72ead/build/bin/llama-server
+2026-12-27T14:01:07+07:00 probe fit-L: loading spike 4816 MiB (cap 5725), steady 4996 MiB (limit 5025) -> fits | swap 814 -> 894 MiB (+80), swap-in 140 MiB, swap-out 318 MiB, MemFree min 200 MiB
+2026-12-27T14:01:17+07:00 FIT L: the daily config, loading spike 4816 MiB, steady 4996 MiB
+2026-12-27T14:02:03+07:00 probe fit-Lk: loading spike 4816 MiB (cap 5725), steady 4998 MiB (limit 5025) -> fits | swap 864 -> 853 MiB (-11), swap-in 10 MiB, swap-out 0 MiB, MemFree min 4076 MiB
+2026-12-27T14:02:13+07:00 FIT Lk: the daily config + ngram-simple, loading spike 4816 MiB, steady 4998 MiB
+2026-12-27T14:02:29+07:00 process (S0, fit-S0-r512): pid 543614 comm=strata-host exe=<project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata | control (strata serve): pid 543463 comm=python3
+2026-12-27T14:04:01+07:00 route line: [strata] done: 64 tokens in 8 s (54.8 tok/s) (length, cancel=False), expert cache 48.3% hit (+2.3% of the routed experts over PCIe) [request 474b959f0cf0, 2026-12-27 14:02:37]
+2026-12-27T14:04:01+07:00 route line: [strata] done: 64 tokens in 20 s (58.9 tok/s) (length, cancel=False), expert cache 58.5% hit (+0.9% of the routed experts over PCIe) [request 308cfc2678bb, 2026-12-27 14:02:57]
+2026-12-27T14:04:01+07:00 route line: [strata] done: 128 tokens in 2 s (61.8 tok/s) (length, cancel=False), expert cache 62.6% hit (+1.4% of the routed experts over PCIe) [request cbb82d84625c, 2026-12-27 14:02:59]
+2026-12-27T14:04:01+07:00 route line: [strata] 2026-12-27 14:02:16 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --spec 2 --max-context 32768 --vram-reserve-mib 512
+2026-12-27T14:04:01+07:00 route line: strata generate: session is up (engine 0.1.94)
+2026-12-27T14:04:01+07:00 route line: strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses and admits those routed >= 1.00 and 0.50 more than a resident one; the tier's own copies are off
+2026-12-27T14:04:01+07:00 route line: strata serve: decode expert cache hit rate: 48.3% (10561 hits / 21887 lookups); 513 more read by the GPU over PCIe or from another GPU (2.3% of all 22400 routed)
+2026-12-27T14:04:01+07:00 route line: strata serve: decode expert cache hit rate: 58.5% (12249 hits / 20939 lookups); 181 more read by the GPU over PCIe or from another GPU (0.9% of all 21120 routed)
+2026-12-27T14:04:01+07:00 probe fit-S0-r512: loading spike 5202 MiB (cap 5725), steady 5556 MiB (limit 5025) -> steady over | swap 853 -> 935 MiB (+82), swap-in 91 MiB, swap-out 668 MiB, MemFree min 3293 MiB
+2026-12-27T14:05:57+07:00 probe fit-S0-r1112: loading spike 4620 MiB (cap 5725), steady 5388 MiB (limit 5025) -> steady over | swap 935 -> 1092 MiB (+157), swap-in 132 MiB, swap-out 831 MiB, MemFree min 1471 MiB
+2026-12-27T14:07:53+07:00 probe fit-S0-r1212: loading spike 4522 MiB (cap 5725), steady 5344 MiB (limit 5025) -> steady over | swap 1081 -> 1086 MiB (+5), swap-in 8 MiB, swap-out 14 MiB, MemFree min 1709 MiB
+2026-12-27T14:09:51+07:00 probe fit-S0-r1312: loading spike 4420 MiB (cap 5725), steady 5174 MiB (limit 5025) -> steady over | swap 1086 -> 1075 MiB (-11), swap-in 119 MiB, swap-out 549 MiB, MemFree min 2872 MiB
+2026-12-27T14:11:48+07:00 probe fit-S0-r1412: loading spike 4320 MiB (cap 5725), steady 5100 MiB (limit 5025) -> steady over | swap 1074 -> 1058 MiB (-16), swap-in 114 MiB, swap-out 373 MiB, MemFree min 2205 MiB
+2026-12-27T14:13:49+07:00 probe fit-S0-r1512: loading spike 4194 MiB (cap 5725), steady 4986 MiB (limit 5025) -> fits | swap 1057 -> 1075 MiB (+18), swap-in 7 MiB, swap-out 16 MiB, MemFree min 1347 MiB
+2026-12-27T14:13:59+07:00 FIT S0: --vram-reserve-mib 15121512
+2026-12-27T14:15:54+07:00 probe fit-S1-r512: loading spike 5232 MiB (cap 5725), steady 5564 MiB (limit 5025) -> steady over | swap 1075 -> 1080 MiB (+5), swap-in 2 MiB, swap-out 3 MiB, MemFree min 1697 MiB
+2026-12-27T14:18:06+07:00 probe fit-S1-r1112: loading spike 5484 MiB (cap 5725), steady 5596 MiB (limit 5025) -> steady over | swap 1056 -> 1069 MiB (+13), swap-in 16 MiB, swap-out 36 MiB, MemFree min 2080 MiB
+2026-12-27T14:20:11+07:00 probe fit-S1-r1212: loading spike 5384 MiB (cap 5725), steady 5606 MiB (limit 5025) -> steady over | swap 1068 -> 1135 MiB (+67), swap-in 5 MiB, swap-out 59 MiB, MemFree min 1233 MiB
+2026-12-27T14:22:20+07:00 probe fit-S1-r1312: loading spike 5436 MiB (cap 5725), steady 5604 MiB (limit 5025) -> steady over | swap 1134 -> 1092 MiB (-42), swap-in 33 MiB, swap-out 2 MiB, MemFree min 1017 MiB
+2026-12-27T14:24:22+07:00 probe fit-S1-r1412: loading spike 5490 MiB (cap 5725), steady 5494 MiB (limit 5025) -> steady over | swap 1089 -> 1078 MiB (-11), swap-in 8 MiB, swap-out 0 MiB, MemFree min 893 MiB
+2026-12-27T14:26:18+07:00 probe fit-S1-r1512: loading spike 4490 MiB (cap 5725), steady 5258 MiB (limit 5025) -> dropped: runs without the draft layer | swap 1078 -> 1068 MiB (-10), swap-in 2 MiB, swap-out 0 MiB, MemFree min 1428 MiB
+2026-12-27T14:26:28+07:00 FIT S1: none, arm dropped (runs without the draft layer)
+2026-12-27T14:28:14+07:00 probe fit-S2-r512: loading spike 5094 MiB (cap 5725), steady 5532 MiB (limit 5025) -> steady over | swap 1068 -> 1020 MiB (-48), swap-in 35 MiB, swap-out 0 MiB, MemFree min 1063 MiB
+2026-12-27T14:30:09+07:00 probe fit-S2-r1112: loading spike 4744 MiB (cap 5725), steady 5524 MiB (limit 5025) -> steady over | swap 1020 -> 1015 MiB (-5), swap-in 0 MiB, swap-out 0 MiB, MemFree min 706 MiB
+2026-12-27T14:32:07+07:00 probe fit-S2-r1212: loading spike 4644 MiB (cap 5725), steady 5412 MiB (limit 5025) -> steady over | swap 1015 -> 1015 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 982 MiB
+2026-12-27T14:34:08+07:00 probe fit-S2-r1312: loading spike 4542 MiB (cap 5725), steady 5296 MiB (limit 5025) -> steady over | swap 1015 -> 1026 MiB (+11), swap-in 12 MiB, swap-out 25 MiB, MemFree min 1915 MiB
+2026-12-27T14:36:03+07:00 probe fit-S2-r1412: loading spike 5652 MiB (cap 5725), steady 5652 MiB (limit 5025) -> steady over | swap 992 -> 879 MiB (-113), swap-in 68 MiB, swap-out 11 MiB, MemFree min 1982 MiB
+2026-12-27T14:38:00+07:00 probe fit-S2-r1512: loading spike 5552 MiB (cap 5725), steady 5552 MiB (limit 5025) -> steady over | swap 879 -> 884 MiB (+5), swap-in 5 MiB, swap-out 6 MiB, MemFree min 1007 MiB
+2026-12-27T14:39:57+07:00 probe fit-S2-r1612: loading spike 5452 MiB (cap 5725), steady 5452 MiB (limit 5025) -> steady over | swap 884 -> 988 MiB (+104), swap-in 0 MiB, swap-out 52 MiB, MemFree min 1736 MiB
+2026-12-27T14:41:53+07:00 probe fit-S2-r1712: loading spike 5354 MiB (cap 5725), steady 5354 MiB (limit 5025) -> steady over | swap 988 -> 1059 MiB (+71), swap-in 34 MiB, swap-out 98 MiB, MemFree min 1820 MiB
+2026-12-27T14:43:52+07:00 probe fit-S2-r1812: loading spike 5252 MiB (cap 5725), steady 5582 MiB (limit 5025) -> steady over | swap 1059 -> 1019 MiB (-40), swap-in 65 MiB, swap-out 30 MiB, MemFree min 960 MiB
+2026-12-27T14:45:50+07:00 probe fit-S2-r1912: loading spike 4424 MiB (cap 5725), steady 5192 MiB (limit 5025) -> dropped: 0 expert-cache slots | swap 1019 -> 1016 MiB (-3), swap-in 1 MiB, swap-out 0 MiB, MemFree min 1564 MiB
+2026-12-27T14:46:00+07:00 FIT S2: none, arm dropped (0 expert-cache slots)
+2026-12-27T14:46:16+07:00 probe nocap-S1-r512: loading spike 4298 MiB (cap 5725), steady 0 MiB (limit 5025) -> dropped: startup error, not about VRAM:   strata generate: --no-capture runs `session_token`, which has NO CPU expert pool hook, so the routed experts would silently contribute nothing. Pass --no-pool as well if the GPU-only floor is what you want. | swap 1008 -> 1008 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1443 MiB
+2026-12-27T14:46:26+07:00 NO-CAPTURE probe (recorded, not used): S1 reserve 512 --no-capture -> dropped: startup error, not about VRAM:   strata generate: --no-capture runs `session_token`, which has NO CPU expert pool hook, so the routed experts would silently contribute nothing. Pass --no-pool as well if the GPU-only floor is what you want.
+2026-12-27T14:46:26+07:00 warm-up start (L, not measured)
+2026-12-27T14:46:52+07:00 warm-up done (not measured), peak VRAM 5008 MiB | swap 1008 -> 1008 MiB (+0), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1040 MiB
+2026-12-27T14:47:07+07:00 block 1-L (L) start | swap 1008 MiB
+2026-12-27T14:49:33+07:00 block 1-L done, peak VRAM 5008 MiB, loading spike 4816, steady 5008 | page cache MiB (shard 1, shard 2) 19565 7 -> 19300 627 | swap 1008 -> 1000 MiB (-8), swap-in 7 MiB, swap-out 0 MiB, MemFree min 978 MiB
+2026-12-27T14:49:48+07:00 block 2-Lk (Lk) start | swap 1000 MiB
+2026-12-27T14:52:30+07:00 block 2-Lk done, peak VRAM 5008 MiB, loading spike 4816, steady 5008 | page cache MiB (shard 1, shard 2) 19300 627 -> 19565 1202 | swap 1000 -> 996 MiB (-4), swap-in 0 MiB, swap-out 0 MiB, MemFree min 1815 MiB
+2026-12-27T14:52:45+07:00 block 3-S0 (S0, reserve 1512) start | swap 996 MiB
+2026-12-27T14:56:08+07:00 block 3-S0 done, peak VRAM 4986 MiB, loading spike 4218, steady 4986 | page cache MiB (shard 1, shard 2) 19565 1202 -> 0 0 | swap 996 -> 1153 MiB (+157), swap-in 346 MiB, swap-out 1139 MiB, MemFree min 197 MiB
+2026-12-27T14:56:23+07:00 block 4-S0 (S0, reserve 1512) start | swap 1153 MiB
+2026-12-27T14:59:38+07:00 block 4-S0 done, peak VRAM 4986 MiB, loading spike 4218, steady 4986 | page cache MiB (shard 1, shard 2) 0 0 -> 0 0 | swap 1153 -> 1142 MiB (-11), swap-in 209 MiB, swap-out 830 MiB, MemFree min 197 MiB
+2026-12-27T14:59:53+07:00 block 5-Lk (Lk) start | swap 1140 MiB
+2026-12-27T15:02:43+07:00 block 5-Lk done, peak VRAM 5008 MiB, loading spike 4816, steady 5008 | page cache MiB (shard 1, shard 2) 0 0 -> 18229 1057 | swap 1140 -> 1164 MiB (+24), swap-in 34 MiB, swap-out 29 MiB, MemFree min 1971 MiB
+2026-12-27T15:02:58+07:00 block 6-L (L) start | swap 1163 MiB
+2026-12-27T15:05:30+07:00 block 6-L done, peak VRAM 5008 MiB, loading spike 4816, steady 5008 | page cache MiB (shard 1, shard 2) 18229 1057 -> 19565 1195 | swap 1163 -> 1156 MiB (-7), swap-in 25 MiB, swap-out 42 MiB, MemFree min 1089 MiB
+2026-12-27T15:05:45+07:00 B10b DONE

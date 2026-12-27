@@ -1,0 +1,76 @@
+Fit (VRAM over the 10.7K and 28K prompts and a short reply; B-10: whole peak <= 5025 MiB; B-10b: steady peak after loaded <= 5025 and loading spike <= 5725 MiB)
+  L   reserve     -              : spike  4816, steady  4996 MiB -> fits
+  Lk  reserve     -              : spike  4816, steady  4998 MiB -> fits
+  S0  reserve   512              : spike  5202, steady  5556 MiB -> steady over
+  S0  reserve  1112              : spike  4620, steady  5388 MiB -> steady over
+  S0  reserve  1212              : spike  4522, steady  5344 MiB -> steady over
+  S0  reserve  1312              : spike  4420, steady  5174 MiB -> steady over
+  S0  reserve  1412              : spike  4320, steady  5100 MiB -> steady over
+  S0  reserve  1512              : spike  4194, steady  4986 MiB -> fits
+  S1  reserve   512              : spike  5232, steady  5564 MiB -> steady over
+  S1  reserve  1112              : spike  5484, steady  5596 MiB -> steady over
+  S1  reserve  1212              : spike  5384, steady  5606 MiB -> steady over
+  S1  reserve  1312              : spike  5436, steady  5604 MiB -> steady over
+  S1  reserve  1412              : spike  5490, steady  5494 MiB -> steady over
+  S1  reserve  1512              : spike  4490, steady  5258 MiB -> dropped: runs without the draft layer
+  S2  reserve   512              : spike  5094, steady  5532 MiB -> steady over
+  S2  reserve  1112              : spike  4744, steady  5524 MiB -> steady over
+  S2  reserve  1212              : spike  4644, steady  5412 MiB -> steady over
+  S2  reserve  1312              : spike  4542, steady  5296 MiB -> steady over
+  S2  reserve  1412              : spike  5652, steady  5652 MiB -> steady over
+  S2  reserve  1512              : spike  5552, steady  5552 MiB -> steady over
+  S2  reserve  1612              : spike  5452, steady  5452 MiB -> steady over
+  S2  reserve  1712              : spike  5354, steady  5354 MiB -> steady over
+  S2  reserve  1812              : spike  5252, steady  5582 MiB -> steady over
+  S2  reserve  1912              : spike  4424, steady  5192 MiB -> dropped: 0 expert-cache slots
+  S1  reserve   512 --no-capture : spike  4298, steady     0 MiB -> dropped: startup error, not about VRAM:   strata generate: --no-capture runs `session_token`, which has NO CPU expert pool hook, so the routed experts would silently contribute nothing. Pass --no-pool as well if the GPU-only floor is what you want.
+  process (L, fit-L): pid 538642 comm=llama-server exe=<project>/llama.cpp-6a72ead/build/bin/llama-server
+  FIT L: the daily config, loading spike 4816 MiB, steady 4996 MiB
+  process (S0, fit-S0-r512): pid 543614 comm=strata-host exe=<project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata | control (strata serve): pid 543463 comm=python3
+  route line: [strata] done: 64 tokens in 8 s (54.8 tok/s) (length, cancel=False), expert cache 48.3% hit (+2.3% of the routed experts over PCIe) [request 474b959f0cf0, 2026-12-27 14:02:37]
+  route line: [strata] done: 64 tokens in 20 s (58.9 tok/s) (length, cancel=False), expert cache 58.5% hit (+0.9% of the routed experts over PCIe) [request 308cfc2678bb, 2026-12-27 14:02:57]
+  route line: [strata] done: 128 tokens in 2 s (61.8 tok/s) (length, cancel=False), expert cache 62.6% hit (+1.4% of the routed experts over PCIe) [request cbb82d84625c, 2026-12-27 14:02:59]
+  route line: [strata] 2026-12-27 14:02:16 engine started: <project>/models/strata/xdg/data/strata/components/shapes/q4_lite/engine/0.1.94-linux-x86_64-cuda-cuda13/strata --serve --pack <project>/models/strata/data/packs/qwen4-35b-a3b-ud-iq4_xs --native <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --native-dense-gguf <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/trunk40-UD-IQ4_XS.gguf --ple-gguf <project>/models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --expert-profile <project>/models/strata/data/models/qwen4-35b-a3b/prepared/UD-IQ4_XS/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --kv int8 --spec 2 --max-context 32768 --vram-reserve-mib 512
+  route line: strata generate: session is up (engine 0.1.94)
+  route line: strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses and admits those routed >= 1.00 and 0.50 more than a resident one; the tier's own copies are off
+  route line: strata serve: decode expert cache hit rate: 48.3% (10561 hits / 21887 lookups); 513 more read by the GPU over PCIe or from another GPU (2.3% of all 22400 routed)
+  route line: strata serve: decode expert cache hit rate: 58.5% (12249 hits / 20939 lookups); 181 more read by the GPU over PCIe or from another GPU (0.9% of all 21120 routed)
+  FIT S0: --vram-reserve-mib 15121512
+  FIT S1: none, arm dropped (runs without the draft layer)
+  FIT S2: none, arm dropped (0 expert-cache slots)
+  NO-CAPTURE probe (recorded, not used): S1 reserve 512 --no-capture -> dropped: startup error, not about VRAM:   strata generate: --no-capture runs `session_token`, which has NO CPU expert pool hook, so the routed experts would silently contribute nothing. Pass --no-pool as well if the GPU-only floor is what you want.
+  B10b DONE
+
+block       en     vi   code    all  accept  10.7K read  28K read  peak VRAM
+1-L       47.2   48.9   47.0   47.7      -      930 t/s   1077 t/s    5008 MiB (spike 4816, steady 5008)
+2-Lk      43.9   43.5   39.6   42.3    9.1%      952 t/s   1006 t/s    5008 MiB (spike 4816, steady 5008)
+3-S0      55.8   51.8   53.4   53.6   37.0%     1312 t/s   1368 t/s    4986 MiB (spike 4218, steady 4986)
+4-S0      56.2   56.0   53.7   55.3   45.6%     1353 t/s   1386 t/s    4986 MiB (spike 4218, steady 4986)
+5-Lk      43.2   43.4   39.7   42.1    9.1%      916 t/s    962 t/s    5008 MiB (spike 4816, steady 5008)
+6-L       47.8   47.9   44.3   46.7      -      899 t/s   1017 t/s    5008 MiB (spike 4816, steady 5008)
+first requests (k=0, left out): 1-L/en 47.3  1-L/vi 48.5  1-L/code 45.0  2-Lk/en 44.1  2-Lk/vi 43.9  2-Lk/code 39.9  3-S0/en 55.5  3-S0/vi 54.8  3-S0/code 52.7  4-S0/en 54.8  4-S0/vi 55.8  4-S0/code 54.6  5-Lk/en 45.1  5-Lk/vi 43.5  5-Lk/code 39.8  6-L/en 46.3  6-L/vi 47.3  6-L/code 43.8
+
+Pooled decode, 10.7K and 28K read by block
+  L   pooled decode by block: 47.71, 46.66; 10.7K read: 930, 899; 28K read: 1077, 1017
+  Lk  pooled decode by block: 42.34, 42.10; 10.7K read: 952, 916; 28K read: 1006, 962
+  S0  pooled decode by block: 53.63, 55.27; 10.7K read: 1312, 1353; 28K read: 1368, 1386
+
+Every arm against L (llama.cpp daily config, no drafter), B-7's rule
+  Lk  vs L   decode -10.5% (95% -13.6 to -7.5%), by kind: en -8.3%  vi -10.2%  code -13.1% | 10.7K read +20 tok/s (own spread 36), 28K read -63 | rule: no change (interval not above 0)
+  S0  vs L   decode +15.5% (95% +12.0 to +19.0%), by kind: en +17.8%  vi +11.4%  code +17.3% | 10.7K read +418 tok/s (own spread 41), 28K read +330 | rule: PASS
+
+S0 against Lk (both with prompt-lookup drafting only: the engines at the same kind of drafting)
+  S0  vs Lk  decode +29.3% (95% +23.7 to +35.0%), by kind: en +28.6%  vi +24.3%  code +35.1% | 10.7K read +398 tok/s (own spread 41), 28K read +393 | rule: PASS
+
+Draft acceptance (measured requests; long prompts: their 64-token replies)
+  Lk  en   5.8% of 588  vi   5.2% of 572  code  13.1% of 1050  |  10K  21.4% of 56  28K   0.0% of 74
+  S0  en  34.1% of 41  vi  20.0% of 10  code  50.0% of 74  |  10K  25.0% of 4  28K   0.0% of 2
+
+Swap per block: start -> end (growth), swap-in, swap-out, lowest MemFree (MiB)
+  warm-up   1008 ->  1008 (   +0)  in     0  out     0  MemFree min 1040
+  1-L       1008 ->  1000 (   -8)  in     7  out     0  MemFree min 978
+  2-Lk      1000 ->   996 (   -4)  in     0  out     0  MemFree min 1815
+  3-S0       996 ->  1153 ( +157)  in   346  out  1139  MemFree min 197
+  4-S0      1153 ->  1142 (  -11)  in   209  out   830  MemFree min 197
+  5-Lk      1140 ->  1164 (  +24)  in    34  out    29  MemFree min 1971
+  6-L       1163 ->  1156 (   -7)  in    25  out    42  MemFree min 1089

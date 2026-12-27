@@ -1,0 +1,10 @@
+preflight 2026-12-27T13:59:12+07:00 | uptime 218 min | scripts 815e32c
+PASS  no llama-server or llama-bench running
+PASS  no other GPU process (the compositor is on it, as at idle: | 0 N/A N/A 5110 G wayfire 2MiB |;)
+PASS  VRAM in use 29 MiB (idle: <= 45; B-12 started at 29)
+PASS  no browser, Telegram or btop
+INFO  MemAvailable 27462 MiB | swap used 814 MiB | swap total 15929 MiB
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: 0 of 19565 MiB in page cache (0%)
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf: 0 of 10986 MiB in page cache (0%)
+PASS  swap not growing over 60 s: 814 814 814 814 814 814 814 814 814 814 814 814 814 MiB (max growth 0 MiB, allowed 4)
+preflight PASSED

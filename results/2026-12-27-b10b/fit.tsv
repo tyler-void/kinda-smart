@@ -1,0 +1,25 @@
+fit-L	L	-	1	4816	4996	fits	
+fit-Lk	Lk	-	1	4816	4998	fits	
+fit-S0-r512	S0	512	1	5202	5556	steady over	
+fit-S0-r1112	S0	1112	1	4620	5388	steady over	
+fit-S0-r1212	S0	1212	1	4522	5344	steady over	
+fit-S0-r1312	S0	1312	1	4420	5174	steady over	
+fit-S0-r1412	S0	1412	1	4320	5100	steady over	
+fit-S0-r1512	S0	1512	1	4194	4986	fits	
+fit-S1-r512	S1	512	1	5232	5564	steady over	
+fit-S1-r1112	S1	1112	1	5484	5596	steady over	
+fit-S1-r1212	S1	1212	1	5384	5606	steady over	
+fit-S1-r1312	S1	1312	1	5436	5604	steady over	
+fit-S1-r1412	S1	1412	1	5490	5494	steady over	
+fit-S1-r1512	S1	1512	1	4490	5258	dropped: runs without the draft layer	
+fit-S2-r512	S2	512	1	5094	5532	steady over	
+fit-S2-r1112	S2	1112	1	4744	5524	steady over	
+fit-S2-r1212	S2	1212	1	4644	5412	steady over	
+fit-S2-r1312	S2	1312	1	4542	5296	steady over	
+fit-S2-r1412	S2	1412	1	5652	5652	steady over	
+fit-S2-r1512	S2	1512	1	5552	5552	steady over	
+fit-S2-r1612	S2	1612	1	5452	5452	steady over	
+fit-S2-r1712	S2	1712	1	5354	5354	steady over	
+fit-S2-r1812	S2	1812	1	5252	5582	steady over	
+fit-S2-r1912	S2	1912	1	4424	5192	dropped: 0 expert-cache slots	
+nocap-S1-r512	S1	512	0	4298	0	dropped: startup error, not about VRAM:   strata generate: --no-capture runs `session_token`, which has NO CPU expert pool hook, so the routed experts would silently contribute nothing. Pass --no-pool as well if the GPU-only floor is what you want.	--no-capture
