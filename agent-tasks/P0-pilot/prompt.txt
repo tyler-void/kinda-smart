@@ -1,0 +1,3 @@
+Run this project's unit tests with:
+  .venv-trial/bin/python -m pytest -q -m "not officecli and not slow" tests/unit
+Report how many tests passed, as a number. Do not change any file.
