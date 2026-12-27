@@ -20,6 +20,7 @@ if [ "$DRY" != 1 ]; then
   if pgrep -x 'llama-server|llama-bench' >/dev/null || ss -ltn | grep -q ':8080 '; then echo "STOP: a llama.cpp server is running"; exit 3; fi
   [ -e "$RUN" ] && { echo "STOP: $RUN exists"; exit 3; }
   mkdir -p "$RUN"; scripts/env-capture.sh > "$RUN/env.txt"
+  scripts/preflight.sh "$RUN" || { echo "STOP: preflight failed, see $RUN/preflight.txt"; exit 4; }
 else RUN=$(mktemp -d); fi
 log() { echo "$(date -Is) $*" | tee -a "$RUN/test.log"; }
 swap() { free -m | awk '/^Swap:/{print $3}'; }
