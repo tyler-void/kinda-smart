@@ -6,7 +6,8 @@
 #   - swap not growing over 60 s (<= 4 MiB of growth, sampled every 5 s)
 #   - no browser, Telegram or btop running
 # APPS=1 (S-D 3, a run with Tyler's usual apps open): browsers, Telegram and swap growth are recorded, not failed;
-#   the GPU check stays a gate (only the compositor may hold NVIDIA VRAM: spec §39), and VRAM at idle is recorded.
+#   the GPU check stays a gate: every NVIDIA context besides the compositor's <= 64 MiB and VRAM in use <= 60 MiB
+#   (Tyler, 2026-12-27, from spec §39), and VRAM at idle is recorded.
 # Usage: scripts/preflight.sh results/<run>        APPS=1 scripts/preflight.sh results/<run>
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -22,7 +23,12 @@ apps=$(nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv
 # the desktop compositor's graphics context (wayfire, type G) is part of the idle level B-12 started from; anything else fails
 all=$(nvidia-smi | awk '/Processes:/{f=1} f && / [CG]+ +/' | sed 's/  */ /g')
 comp=$(echo "$all" | grep -E ' G wayfire ' | tr '\n' ';'); gfx=$(echo "$all" | grep -v -E ' G wayfire ' | grep . | tr '\n' ';')
+if [ $APPS = 1 ]; then   # Tyler 2026-12-27: small contexts allowed with apps open, each <= 64 MiB, total VRAM in use <= 60 MiB
+  ctx=$(scripts/gpu-contexts.sh); big=$(echo "$ctx" | awk '$4 > 64' | grep .); vt=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
+  check "$([ -z "$big" ] && [ "$vt" -le 60 ] && echo ok)" "GPU with apps open: every context besides the compositor <= 64 MiB and VRAM in use $vt MiB <= 60 (contexts: $(echo "$ctx" | tr '\n' ';'))"
+else
 check "$([ -z "$apps$gfx" ] && echo ok)" "no other GPU process${apps:+ (compute: $apps)}${gfx:+ (listed: $gfx)}${comp:+ (the compositor is on it, as at idle: $comp)}"
+fi
 v=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
 $([ $APPS = 1 ] && echo note || echo check) "$([ "$v" -le $IDLE_MAX ] && echo ok)" "VRAM in use $v MiB (idle: <= $IDLE_MAX; B-12 started at 29)"
 b=$(pgrep -x 'librewolf|chromium|firefox|Telegram|telegram-deskto|btop|isolated' | tr '\n' ' ')

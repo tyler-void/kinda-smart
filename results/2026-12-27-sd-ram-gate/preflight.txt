@@ -1,0 +1,11 @@
+preflight 2026-12-27T16:04:13+07:00 | uptime 343 min | scripts fe5ea85
+PASS  no llama-server or llama-bench running
+FAIL  no other GPU process (compute: 854597, /usr/lib/chromium/chromium --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=wayland --render-node-override=/dev/dri/renderD128 --crashpad-handler-pid=854555 --enable-crash-reporter=?Arch Linux --change-stack-guard-on-fork=enable --gpu-preferences=YAAAAAAAAACgAACBAAAAAAAAAAAAAGAASAAAAAAAAAABAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAMAAAAAQAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --shared-files --metrics-shmem-handle=4?i?7573425975631170300?7148290650760472068?262144 --field-trial-handle=3?i?15153329596105051669?8748339314283642935?262144 --variations-seed-version --pseudonymization-salt-handle=7?i?18406144566322484952?7584926725558379382?4 --trace-process-track-uuid=3190708988185955192, 14 MiB;) (the compositor is on it, as at idle: | 0 N/A N/A 5110 G wayfire 2MiB |;)
+INFO  VRAM in use 48 MiB (idle: <= 45; B-12 started at 29) (over the measured-run limit; recorded only)
+INFO  apps open (recorded, not a gate): chromium x38, librewolf x1, Telegram x1, 
+INFO  apps memory: browsers 51 procs, RSS 11885 MiB, PSS 6279 MiB | telegram 1 procs, RSS 498 MiB, PSS 395 MiB
+INFO  MemAvailable 21036 MiB | swap used 832 MiB | swap total 15929 MiB
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: 0 of 19565 MiB in page cache (0%)
+INFO  fincore Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf: 0 of 10986 MiB in page cache (0%)
+INFO  swap not growing over 60 s: 832 832 832 832 832 832 832 832 832 832 832 832 832 MiB (max growth 0 MiB, allowed 4)
+preflight FAILED

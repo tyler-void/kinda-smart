@@ -5,8 +5,8 @@
 #        --conversation-cache-mib $CONV (pinned, so its RAM does not depend on what was free at start)
 #   L  = llama.cpp 6a72ead, the daily config, no drafter
 # Each block is B-10b's: the 12 prompts at chat.sh sampling, thinking on, then the 10.7K and 28K prompts.
-# Preflight with APPS=1 (apps recorded, not a gate; only the compositor may hold NVIDIA VRAM). §39 gate at Strata's start:
-# any GPU process but the compositor stops the run before S0 starts. Guard on harm (B-7). Tyler opens his apps first and
+# Preflight with APPS=1 (apps recorded, not a gate). GPU gate, in the preflight and again right before Strata starts (§39;
+# Tyler 2026-12-27): every NVIDIA context besides the compositor's <= 64 MiB and VRAM in use <= 60 MiB, else no S0. Guard on harm (B-7). Tyler opens his apps first and
 # leaves them alone during the run. Usage: scripts/sd-ram-test.sh results/<run>     DRY=1 prints the plan only
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -84,12 +84,11 @@ start() {  # name arm [reserve] [extra arg]: starts L or Strata plus the sampler
   [ $LOADED = 1 ] && proc_note "$n" "$arm"
   [ $LOADED = 1 ]
 }
-gpu_gate() {  # name: §39, nothing but the compositor on the NVIDIA GPU when Strata starts
-  local all apps
-  apps=$(nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader | tr '\n' ';')
-  all=$(nvidia-smi | awk '/Processes:/{f=1} f && / [CG]+ +/' | sed 's/  */ /g' | grep -v -E ' G wayfire ' | grep . | tr '\n' ';')
-  if [ -n "$apps$all" ]; then log "ABORT $1 not started (spec §39): a GPU process besides the compositor:${apps:+ compute: $apps}${all:+ listed: $all}"; return 1; fi
-  log "§39 gate before $1: only the compositor on the NVIDIA GPU, VRAM $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) MiB"
+gpu_gate() {  # name: before Strata starts (spec §39; Tyler 2026-12-27): each context besides the compositor <= 64 MiB, VRAM in use <= 60
+  local ctx big vt
+  ctx=$(scripts/gpu-contexts.sh); big=$(echo "$ctx" | awk '$4 > 64' | grep .); vt=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
+  if [ -n "$big" ] || [ "$vt" -gt 60 ]; then log "ABORT $1 not started (spec §39): VRAM in use $vt MiB (cap 60), contexts: $(echo "$ctx" | tr '\n' ';')"; return 1; fi
+  log "§39 gate before $1: VRAM in use $vt MiB (cap 60), contexts besides the compositor: $(echo "$ctx" | tr '\n' ';')"
 }
 apps_sampler() {  # name: the apps' RSS/PSS every 2 s while a block runs
   echo "t,browsers_procs,browsers_rss_mib,browsers_pss_mib,telegram_procs,telegram_rss_mib,telegram_pss_mib" > "$RUN/apps-$1.csv"
@@ -165,6 +164,7 @@ identity() {  # name arm: prints why the arm is not itself (empty = it is)
 }
 block() {  # label arm [reserve]
   local n=$1 arm=$2 r=${3:-} kind k p which
+  log "block $n GPU contexts at the start: $(scripts/gpu-contexts.sh | tr '\n' ';') VRAM in use $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) MiB"
   log "block $n ($arm${r:+, reserve $r}) start | swap $(swap) MiB | MemAvailable $(awk '/^MemAvailable/{printf "%d", $2/1024}' /proc/meminfo) MiB | $(scripts/apps-mem.sh)"
   SH0=$(shards)
   start "$n" "$arm" "$r" || { stop "$n"; guard "block $n"; log "ABORT block $n: the server did not start"; exit 1; }
@@ -183,6 +183,7 @@ block() {  # label arm [reserve]
     guard "block $n"
   done
   stop "$n"; why=$(identity "$n" "$arm")
+  log "block $n GPU contexts at the end: $(scripts/gpu-contexts.sh | tr '\n' ';')"
   log "block $n apps at the end: $(scripts/apps-mem.sh) | MemAvailable min $(awk -F, 'NR>1{if(m==""||$4<m)m=$4} END{print m}' "$RUN/mem-$n.csv") MiB"
   log "block $n done, peak VRAM $PEAK MiB, loading spike $SPIKE, steady $STEADY$([ "$STEADY" -gt $LIMIT ] && echo " FLAG steady over $LIMIT")$([ "$SPIKE" -gt $SPIKE_LIMIT ] && echo " FLAG spike over $SPIKE_LIMIT")${why:+ FLAG not itself: $why} | page cache MiB (shard 1, shard 2) $SH0-> $(shards)| $MEMSUM"
   sleep 15
