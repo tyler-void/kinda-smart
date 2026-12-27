@@ -25,9 +25,9 @@ Each step was measured against the one before it in a single session, in alterna
 | Expert cache, 1,200 MiB, CPU share 0.98, all experts in RAM | `--n-cpu-moe` 37, same VRAM | **48.1 against 39.1 tok/s, +23.1%** (95% interval +19.8 to +26.3); both pairs agree | Unchanged: 341 / 341 against 346 / 329 tok/s (10.7K prompt) | 4,756 MiB against 4,782 | [`moe-cache-finish-2`](results/2026-12-13-moe-cache-finish-2/) |
 | Same cache | No cache at all | About +28% to +32% (preliminary: one arm per share, CPU at its heat limit) | – | – | [`moe-cache`](results/2026-12-12-moe-cache/) |
 | Batch of 2,048 tokens (`-ub 2048`), cache shrunk to 900 MiB to fit | Batch of 512, cache 1,200 MiB | −1.5% (95% −3.0 to 0.0), inside the spread between blocks | **338 / 345 → 790 / 817 tok/s (+137%)**, 10.7K prompt | 4,994 MiB against 4,756 | [`ub-server`](results/2026-12-13-ub-server/), [`ub-bench`](results/2026-12-13-ub-bench/) |
-| llama.cpp `87fc32a` → `6a72ead`, then batch 4,096 with the cache shrunk to 500 MiB | Old build, daily setting below | **+4.8%** (95% +3.4 to +6.2); same flags on the new build alone +1.9% | **740 / 709 → 972 / 1,111 tok/s** (10.7K prompt) | 4,996 MiB against 4,994 | [`b12b`](results/2026-12-26-b12b/) |
+| llama.cpp `87fc32a` → `6a72ead`, then batch 4,096 with the cache shrunk to 500 MiB | Old build, daily setting below | **+4.8%** (95% +3.4 to +6.2); same flags on the new build alone +1.9% | **740 / 709 → 972 / 1,111 tok/s** (10.7K prompt) | 4,996 MiB against 4,994 (sampled every second) | [`b12b`](results/2026-12-26-b12b/) |
 | CPU threads 4, 6, 12 | 8 threads | All slower (45.5 / 47.1 / 46.5 against 47.7); **8 stays** | – | – | [`threads-grid`](results/2026-12-13-threads-grid/) |
-| **Daily setting:** llama.cpp `6a72ead`, `--n-cpu-moe 40`, cache 500 MiB, share 0.98, `-b 4096 -ub 4096`, 8 threads | – | **48.5 / 48.6 tok/s** | **972 / 1,111 tok/s** (10.7K prompt) | **4,996 MiB** of 5,825 usable | [`b12b`](results/2026-12-26-b12b/) |
+| **Daily setting:** llama.cpp `6a72ead`, `--n-cpu-moe 40`, cache 500 MiB, share 0.98, `-b 4096 -ub 4096`, 8 threads | – | **48.5 / 48.6 tok/s** | **972 / 1,111 tok/s** (10.7K prompt) | **5,008 MiB** of 5,825 usable (sampled every 200 ms, [`b7-abba`](results/2026-12-27-b7-abba/); 4,996 at 1 s in B-12) | [`b12b`](results/2026-12-26-b12b/) |
 
 Pairs like "45.8 / 47.4" are the two blocks of the same setting. Decode is the mean of English, Vietnamese and code prompts, 256 tokens each, after the first request of each kind.
 
@@ -55,7 +55,7 @@ Pairs like "45.8 / 47.4" are the two blocks of the same setting. Decode is the m
 - One laptop, one driver, one quantization.
 - No answer-quality evaluation yet. A separate study of what the uncensored build costs is planned.
 - All speed numbers are on the original weights, while `chat.sh` defaults to an abliterated build (see below).
-- The daily setting peaks 29 MiB under the VRAM limit used here (usable VRAM minus 800 MiB). Anything that needs more VRAM, such as longer context, must take it from the cache.
+- The daily setting peaks 17 MiB under the VRAM limit used here (usable VRAM minus 800 MiB): 5,008 of 5,025 MiB, sampled every 200 ms. Anything that needs more VRAM, such as longer context, must take it from the cache.
 
 ## Reproduce
 

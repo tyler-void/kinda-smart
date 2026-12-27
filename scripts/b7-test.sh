@@ -11,9 +11,11 @@
 #   DRY=1        print the plan and the command lines, start nothing
 #   FIT_FROM=results/<run>  ABBA only (amendment 2026-12-27): take the fitted settings from that run's test.log, skip the
 #                fit and n-max phases; one unmeasured warm-up first. Guard on harm, not growth (see monitor()).
+#   ORDER="e b b e"  block order (default "a b c d d c b a"); arm e = the daily config with cache 0 and no drafter
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 RUN=${1:?usage: b7-test.sh results/<run>}; LIMIT=5025; URL=http://127.0.0.1:8080; DRY=${DRY:-0}; FIT_FROM=${FIT_FROM:-}
+ORDER=${ORDER:-a b c d d c b a}
 BIN=llama.cpp-6a72ead/build/bin/llama-server; DRAFT=models/dflash2/Qwen4-35B-A3B-DFlash2-Q8_0.gguf
 MODEL=$(find models/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/ -path '*UD-IQ4_XS/*-00001-of-00002.gguf' | head -1)
 [ -n "$MODEL" ] && [ -f "$DRAFT" ] || { echo "STOP: model or draft missing"; exit 3; }
@@ -153,12 +155,12 @@ fitted() {  # arm: the setting the earlier run fitted (empty if it dropped the a
 }
 if [ -n "$FIT_FROM" ] && ! [ -f "$FIT_FROM/test.log" ]; then echo "STOP: $FIT_FROM/test.log not found"; exit 3; fi
 if [ "$DRY" = 1 ]; then
-  [ -n "$FIT_FROM" ] && echo "fits from $FIT_FROM: b [$(fitted b)] c [$(fitted c)] d [$(fitted d)]"
+  [ -n "$FIT_FROM" ] && echo "fits from $FIT_FROM: b [$(fitted b)] c [$(fitted c)] d [$(fitted d)]"; echo "order: $ORDER"
   for s in 4096:500:none:0:gpu:0 4096:300:mtp:2:gpu:512 2048:900:mtp:3:gpu:0 4096:500:dflash2:7:cpu:0; do flags "$s"; echo "[$s] $BIN ${F[*]}"; done
   echo "prompts: $(wc -l < "$PROMPTS"), long prompt $(wc -c < "$LONG") bytes"; rm -rf "$RUN"; exit 0
 fi
 log "B-7 | model $(basename "$MODEL") | draft $(sha256sum < "$DRAFT" | cut -c1-16) | build $(git -C llama.cpp-6a72ead rev-parse --short HEAD) | scripts $(git rev-parse --short HEAD) | uptime $(awk '{printf "%d", $1/60}' /proc/uptime) min | RAM available $(awk '/^MemAvailable/{printf "%d", $2/1024}' /proc/meminfo) MiB | swap $SWAP0 MiB"
-A=4096:500:none:0:gpu:0
+A=4096:500:none:0:gpu:0; E=4096:0:none:0:gpu:0
 if [ -n "$FIT_FROM" ]; then
   B=$(fitted b); C=$(fitted c); D=$(fitted d)
   log "fits from $FIT_FROM: b [${B:-dropped}] c [${C:-dropped}] d [${D:-dropped}]; fit and n-max phases skipped"
@@ -185,8 +187,8 @@ jq -n "{messages:[{role:\"user\",content:\"Explain how a bicycle stays upright.\
   curl -fsS -m 300 $URL/v1/chat/completions -H 'Content-Type: application/json' -d @- > /dev/null || { guard warm-up; log "ABORT warm-up: short reply failed"; exit 1; }
 guard warm-up; stop warmup; log "warm-up done (not measured), peak VRAM $PEAK MiB | $MEMSUM"; sleep 15
 i=0
-for arm in a b c d d c b a; do
-  case $arm in a) s=$A;; b) s=$B;; c) s=$C;; d) s=$D;; esac
+for arm in $ORDER; do
+  case $arm in a) s=$A;; b) s=$B;; c) s=$C;; d) s=$D;; e) s=$E;; *) log "ABORT: unknown arm $arm in ORDER"; exit 3;; esac
   [ -n "$s" ] || continue
   i=$((i+1)); block "$i-$arm" "$arm" "$s"
 done

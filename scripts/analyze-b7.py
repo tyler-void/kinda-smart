@@ -39,28 +39,29 @@ for b in blocks:
 cut = [r for r in rows if r["k"] == 0]
 print("first requests (k=0, left out): " + "  ".join(f"{r['block']}/{r['kind']} {r['tps']:.1f}" for r in cut))
 
-abba = [b for b in blocks if re.match(r"\d+-[a-d]$", b)]
+abba = [b for b in blocks if re.match(r"\d+-[a-e]$", b)]
 arm_of = lambda b: b.split("-")[1]
 arms = list(dict.fromkeys(map(arm_of, abba)))
-if "a" in arms:
+ref = "a" if "a" in arms else "e" if "e" in arms else None   # the reference arm: (a), or (e) in the e b b e follow-up
+if ref:
     key = sorted({(r["kind"], r["k"]) for r in rows if r["k"] > 0})
     v = lambda a, kk: st.mean(r["tps"] for r in rows if r["block"] in abba and arm_of(r["block"]) == a and (r["kind"], r["k"]) == kk)
     read = lambda a: [longs[b]["prompt_tps"] for b in abba if arm_of(b) == a]
     spread = lambda a: max(read(a)) - min(read(a))
     pooled = lambda a: [st.mean(r["tps"] for r in meas(b)) for b in abba if arm_of(b) == a]
-    print("\nArms against (a), mirrored ABBA")
+    print(f"\nArms against ({ref}), mirrored ABBA")
     for a in arms:
         print(f"  ({a}) pooled decode by block: {', '.join(f'{x:.2f}' for x in pooled(a))}  (spread {max(pooled(a)) - min(pooled(a)):.2f} tok/s);"
               f" 10.7K read by block: {', '.join(f'{x:.0f}' for x in read(a))} (spread {spread(a):.0f} tok/s)")
     for a in arms:
-        if a == "a": continue
-        g = [100 * (v(a, kk) / v("a", kk) - 1) for kk in key]
+        if a == ref: continue
+        g = [100 * (v(a, kk) / v(ref, kk) - 1) for kk in key]
         h = T975[min(len(g) - 1, 10)] * st.stdev(g) / math.sqrt(len(g)); lo = st.mean(g) - h
-        rd = st.mean(read(a)) - st.mean(read("a"))
+        rd = st.mean(read(a)) - st.mean(read(ref))
         ok_read = rd >= -spread(a)
         print(f"  ({a}) decode {st.mean(g):+5.1f}% (95% {lo:+.1f} to {st.mean(g)+h:+.1f}%), by kind: "
-              + "  ".join(f"{k} {st.mean(100*(v(a,kk)/v('a',kk)-1) for kk in key if kk[0]==k):+.1f}%" for k in kinds)
-              + f" | 10.7K read {rd:+.0f} tok/s vs (a), own spread {spread(a):.0f}"
+              + "  ".join(f"{k} {st.mean(100*(v(a,kk)/v(ref,kk)-1) for kk in key if kk[0]==k):+.1f}%" for k in kinds)
+              + f" | 10.7K read {rd:+.0f} tok/s vs ({ref}), own spread {spread(a):.0f}"
               + f" | rule: {'PASS' if lo > 0 and ok_read else 'no change'}"
               + ("" if lo > 0 else " (interval not above 0)") + ("" if ok_read else " (read slower than its spread)"))
 
@@ -83,8 +84,8 @@ for a in "bcd":
     fitkey = sv if a != "d" else next((k for k in probes if k.split(":")[:3] == sv.split(":")[:3] and k.split(":")[4:] == sv.split(":")[4:]), sv)
     info = probes.get(fitkey, ["", "", "", "?", "?"])
     rd = ""
-    if "a" in arms and a in arms:
-        rd = f" | 10.7K read {st.mean(read(a)):.0f} vs (a) {st.mean(read('a')):.0f} tok/s ({st.mean(read(a)) - st.mean(read('a')):+.0f})"
+    if ref and a in arms:
+        rd = f" | 10.7K read {st.mean(read(a)):.0f} vs ({ref}) {st.mean(read(ref)):.0f} tok/s ({st.mean(read(a)) - st.mean(read(ref)):+.0f})"
     print(f"  ({a}) {dr} n-max {nm}: stage {stage(sv)}, ub {ub}, cache {cache} MiB, draft ubatch {dub if dub != '0' else ub + ' (the target' + chr(39) + 's)'}, "
           f"fit peak {info[3]} MiB | {info[4].split(' | ')[1] if ' | ' in info[4] else info[4]}{rd}")
 
